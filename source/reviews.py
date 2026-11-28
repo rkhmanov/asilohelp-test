@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Отзывы для otzyvy.html.
+"""Отзывы для reviews.html.
 
 Источник: закрытый Telegram-канал «отзывы» (ссылка у Саши), пересланные сообщения клиентов,
 прочитаны 23.11.2026. Тексты как у авторов: поправлены только пробелы, запятые и явные опечатки,
@@ -9,7 +9,7 @@
 Услуги (s): c — консультация, l — консультация юриста, k — кейс, v — виза, s — сопровождение.
 Первая буква — главная, по ней подпись на карточке.
 
-Запуск: python3 source/reviews.py — перезапишет блок между <!-- reviews:start --> и <!-- reviews:end --> в otzyvy.html,
+Запуск: python3 source/reviews.py — перезапишет блок между <!-- reviews:start --> и <!-- reviews:end --> в reviews.html,
 счётчики в фильтре и «30+ открытых отзывов» в шапке (headline).
 
 Новые отзывы (с 26.11.2026) — автоматически: бот @ASILOhelperBot записывает каждый новый пост канала, раз в две недели
@@ -167,7 +167,7 @@ def card(name, ym, s, text, ava=None):
 
 def main():
     root = pathlib.Path(__file__).resolve().parent.parent
-    page = root / 'otzyvy.html'
+    page = root / 'reviews.html'
     src = page.read_text(encoding='utf-8')
     rs = all_reviews()
     block = '\n'.join(card(*r[:4], ava=ava_of(r)) for r in rs)

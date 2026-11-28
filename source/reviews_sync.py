@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Новые отзывы из канала «отзывы» → source/reviews-auto.json → otzyvy.html (Саша, 26.11.2026).
+"""Новые отзывы из канала «отзывы» → source/reviews-auto.json → reviews.html (Саша, 26.11.2026).
 
 Бот @ASILOhelperBot — админ закрытого канала «отзывы» и записывает каждый пересланный туда отзыв (asilo-bot,
 src/sitereviews.ts). Отсюда их забираем: GET https://crm.asilohelp.com/site/reviews.
@@ -13,7 +13,7 @@ src/sitereviews.ts). Отсюда их забираем: GET https://crm.asilohe
 уменьшаем до 96×96 webp (нужен Pillow) и кладем в img/rv-ava/a<id>.webp; уже скачанные не перекачиваем.
 Нет фото или нет Pillow — на карточке остается первая буква имени.
 
-Запуск: python3 source/reviews_sync.py [--file feed.json]  — потом сам пересобирает otzyvy.html и общие блоки.
+Запуск: python3 source/reviews_sync.py [--file feed.json]  — потом сам пересобирает reviews.html и общие блоки.
 Раз в две недели запускает GitHub Action «Новые отзывы» (.github/workflows/otzyvy.yml).
 """
 import json, os, pathlib, re, subprocess, sys, urllib.request

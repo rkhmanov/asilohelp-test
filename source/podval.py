@@ -9,7 +9,7 @@
 Правка подвала – только здесь, потом
     python3 source/podval.py          – перепишет <footer class="foot"> во всех страницах;
     python3 source/podval.py --check  – только проверит, что страницы совпадают с этим файлом (так делает CI).
-Статьи, stati.html и o-nas.html собирает source/build_stati.py – он берет подвал отсюда же.
+Статьи, articles.html и about.html собирает source/build_stati.py – он берет подвал отсюда же.
 """
 import pathlib, re, sys
 
@@ -24,19 +24,19 @@ BOT = 'https://t.me/ASILOhelperBot?start='
 # Архивы (glavnaya-arhiv-23-11.html) и проба первого экрана glavnaya-ruki.html не трогаем.
 STRANICY = {
     'index.html': 'site_footer_start',
-    'voprosy.html': 'site_faq_footer_start',
-    'otzyvy.html': 'site_reviews_footer_start',
-    'stati.html': 'site_stati_footer_start',
-    'o-nas.html': 'site_onas_footer_start',
+    'faq.html': 'site_faq_footer_start',
+    'reviews.html': 'site_reviews_footer_start',
+    'articles.html': 'site_stati_footer_start',
+    'about.html': 'site_onas_footer_start',
     '404.html': 'site_404_footer_start',
-    'keys.html': 'site_keys_footer_start',
-    'konsultacii.html': 'site_konsult_footer_start',
-    'soprovozhdenie.html': 'site_soprpage_footer_start',
+    'case.html': 'site_keys_footer_start',
+    'consultations.html': 'site_konsult_footer_start',
+    'support.html': 'site_soprpage_footer_start',
     'legal.html': 'site_legal_footer_start',
     'privacy.html': 'site_privacy_footer_start',
     'cookies.html': 'site_cookies_footer_start',
 }
-STATYA_TAG = 'site_statya_footer_start'  # все stati/*.html
+STATYA_TAG = 'site_statya_footer_start'  # все articles/*.html
 DOKUMENTY = {'legal.html', 'privacy.html', 'cookies.html'}  # на них своя ссылка в подвале подсвечена (docs.css)
 
 FOOTER_RE = re.compile(r'<footer class="foot">.*?</footer>', re.S)
@@ -48,11 +48,11 @@ def links(pre, tag):
         'consult': ('Консультации', BOT + 'site_footer_consult', True),
         'case': ('Работа с кейсом', BOT + 'site_footer_caseinfo', True),
         'sopr': ('Сопровождение', BOT + 'site_footer_soprinfo', True),
-        'stati': ('Статьи и база знаний', pre + 'stati.html', False),
-        'stati_m': ('Статьи', pre + 'stati.html', False),
-        'onas': ('О нас', pre + 'o-nas.html', False),
-        'otzyvy': ('Отзывы', pre + 'otzyvy.html', False),
-        'faq': ('Частые вопросы', pre + 'voprosy.html', False),
+        'stati': ('Статьи и база знаний', pre + 'articles.html', False),
+        'stati_m': ('Статьи', pre + 'articles.html', False),
+        'onas': ('О нас', pre + 'about.html', False),
+        'otzyvy': ('Отзывы', pre + 'reviews.html', False),
+        'faq': ('Частые вопросы', pre + 'faq.html', False),
         'zayavka': ('Оставить заявку', BOT + tag, True),
         'tg': ('Telegram-канал', 'https://t.me/spainLGBTQ', True),
         'ig': ('Instagram', 'https://www.instagram.com/rkhmanov/', True),
@@ -77,7 +77,7 @@ TELEFON = [
 
 
 def podval(pre='', tag='site_footer_start', current=''):
-    """HTML подвала. pre – '../' для страниц в stati/, current – файл страницы (ссылка на нее помечается aria-current)."""
+    """HTML подвала. pre – '../' для страниц в articles/, current – файл страницы (ссылка на нее помечается aria-current)."""
     L = links(pre, tag)
 
     def a(key):
@@ -109,7 +109,7 @@ def podval(pre='', tag='site_footer_start', current=''):
 def targets():
     for name, tag in STRANICY.items():
         yield ROOT / name, '', tag, name if name in DOKUMENTY else ''
-    for p in sorted((ROOT / 'stati').glob('*.html')):
+    for p in sorted((ROOT / 'articles').glob('*.html')):
         yield p, '../', STATYA_TAG, ''
 
 

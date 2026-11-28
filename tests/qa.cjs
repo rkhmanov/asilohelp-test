@@ -5,9 +5,9 @@
 //   • <meta name="robots" content="noindex…"> на каждой странице;
 //   • локальные ссылки и картинки ведут на существующие файлы, якоря #id есть на странице (#ключ=значение — фильтры, не якоря);
 //   • ссылки на бота несут метку site_<место>[_<цель>] (см. asilo-bot/cloudflare/src/sources.ts);
-//   • на неготовые страницы услуг (konsultacii, keys, soprovozhdenie) ссылок нет – вместо них разделы бота _consult/_caseinfo/_soprinfo (Саша, 26.11.2026);
-//   • нет цен сопровождения (990/1190/1690/1990 €), кроме скрытой soprovozhdenie.html (Саша, 26.11.2026);
-//   • FAQ (voprosy.html, главная, страницы услуг) совпадает с единым источником source/voprosy.py (Саша, 27.11.2026);
+//   • на неготовые страницы услуг (consultations, case, support) ссылок нет – вместо них разделы бота _consult/_caseinfo/_soprinfo (Саша, 26.11.2026);
+//   • нет цен сопровождения (990/1190/1690/1990 €), кроме скрытой support.html (Саша, 26.11.2026);
+//   • FAQ (faq.html, главная, страницы услуг) совпадает с единым источником source/voprosy.py (Саша, 27.11.2026);
 //   • висячих предлогов нет: source/tipograf.py --check (короткие слова, числа, тире привязаны &nbsp; – Саша, 27.11.2026);
 //   • «Оставить заявку» и «Заявка» в нижнем меню ведут в главное меню бота (цель start, Саша, 27.11.2026);
 //   • кнопки «Оставить заявку», «Оценить шансы», «Записаться» ведут в бота, а не на форму #apply (Саша, 24.11.2026; архивные и пробные страницы не в счет).
@@ -87,11 +87,11 @@ function checkStatic(file) {
   if (!/arhiv|animacii|glavnaya-ruki|hero-sticker/.test(file))
     for (const m of body.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>((?:(?!<\/a>)[\s\S])*?)<\/a>/g))
       if (/заявк/i.test(m[2].replace(/<[^>]+>/g, '')) && BOT.test(m[1]) && !/_start$/.test(m[1])) err(file, `«${m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 30)}» ведет не в главное меню бота (нужна цель start): ${m[1]}`);
-  // цены сопровождения на сайте не публикуем (Саша, 24.11 и 26.11.2026); скрытая страница soprovozhdenie.html пока исключение
-  if (!/arhiv|animacii|soprovozhdenie\.html/.test(file))
+  // цены сопровождения на сайте не публикуем (Саша, 24.11 и 26.11.2026); скрытая страница support.html пока исключение
+  if (!/arhiv|animacii|support\.html/.test(file))
     for (const m of body.matchAll(/\b(990|1190|1690|1790|1990)(?:&nbsp;|\s)?(?:€|евро)/g)) err(file, `цена сопровождения на странице: ${m[0]}`);
   if (!/arhiv|animacii|glavnaya-ruki|hero-sticker/.test(file))
-    for (const m of body.matchAll(/<a\s[^>]*href="(?:\.\.\/)*(konsultacii|keys|soprovozhdenie)\.html[^"]*"/g)) err(file, `ссылка на неготовую страницу ${m[1]}.html – нужен раздел бота`);
+    for (const m of body.matchAll(/<a\s[^>]*href="(?:\.\.\/)*(consultations|case|support)\.html[^"]*"/g)) err(file, `ссылка на неготовую страницу ${m[1]}.html – нужен раздел бота`);
   for (const m of body.matchAll(/\s(href|src|srcset)="([^"]*)"/g)) {
     const [, attr, raw] = m;
     const urls = attr === 'srcset' ? raw.split(',').map(s => s.trim().split(/\s+/)[0]) : [raw];
