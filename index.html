@@ -23,7 +23,7 @@
 <link rel="stylesheet" href="glavnaya-final.css?v=11">
 <link rel="stylesheet" href="arki-parallax.css?v=1">
 <script type="importmap">{"imports":{"react":"./vendor/react/react.mjs","react/jsx-runtime":"./vendor/react/react.mjs","react-dom/client":"./vendor/react/react.mjs","glisse":"./vendor/glisse/index.js"}}</script>
-<script type="module" src="glass.js?v=15"></script>
+<script type="module" src="glass.js?v=16"></script>
 <script>(function(){var r=document.documentElement,lw=0;function v(){var w=innerWidth;if(w===lw)return;lw=w;r.style.setProperty('--vh-z',Math.round(innerHeight/(w<=480?w/390:1))+'px');}v();addEventListener('resize',v);})();</script>
 <script>(function(){var r=document.documentElement;function z(){var w=window.innerWidth;var d=Math.min(w/1440,1.2,Math.max(.7,window.innerHeight/890));r.style.setProperty('--z',w<=480?w/390:(w>=1100&&Math.abs(d-1)>.001)?d:1);}z();addEventListener('resize',z);})();document.documentElement.classList.add('m-js');if(location.search.indexOf('shot')>-1)document.documentElement.classList.add('shot');if(innerWidth<=480&&!matchMedia('(prefers-reduced-motion: reduce)').matches){document.documentElement.classList.add('sk-wait');setTimeout(function(){document.documentElement.classList.remove('sk-wait')},4000)}</script>
 <style>.shot *,.shot *::before{transition:none!important;animation:none!important} @media (max-width:700px){.br-d{display:none}} .scr, .fl { transform: rotate(var(--rot, 0deg)); } @media (max-width: 1100px) { .fl--inside { animation: none; } }</style>
@@ -35,8 +35,8 @@
     <a class="hdr__logo" href="#top" aria-label="asilohelp — на главную"><img src="img/logo.svg" alt="asilohelp" width="197" height="32"></a>
     <nav aria-label="Меню">
       <a href="#help" data-nav="services">Услуги <img src="img/chevron.svg" alt="" width="8" height="4"></a>
-      <a href="stati.html">Статьи</a>
-      <!-- «О нас» временно скрыто (Саша, 27.11.2026): ‹a href="o-nas.html"›О нас‹/a› -->
+      <a href="articles.html">Статьи</a>
+      <!-- «О нас» временно скрыто (Саша, 27.11.2026): ‹a href="about.html"›О нас‹/a› -->
       <a href="#faq">Вопросы</a>
     </nav>
     <div class="hdr__cta">
@@ -165,7 +165,7 @@
           <div class="status"><small>ВАШ СТАТУС</small><b>protección</b><span>международная защита</span><div class="bar"><i></i></div><em>карта резидента на&nbsp;5&nbsp;лет</em></div></div>
         <span class="dot" aria-hidden="true"></span>
       </div>
-      <!-- плитка «Команда» временно не ведет на «О нас» (Саша, 27.11.2026), было href="o-nas.html" -->
+      <!-- плитка «Команда» временно не ведет на «О нас» (Саша, 27.11.2026), было href="about.html" -->
       <a class="b b--crew" data-reveal>
         <div class="crew__top"><h3>Команда</h3><span class="crew__n"><b data-count="11">11</b> человек</span></div>
         <div class="crew__faces" aria-hidden="true"><i class="face"><img src="img/team/sasha.jpg" alt="" width="56" height="56" loading="lazy"></i><i class="face"><img src="img/team/lesya.jpg" alt="" width="56" height="56" loading="lazy"></i><i class="face"><img src="img/team/alina.jpg" alt="" width="56" height="56" loading="lazy"></i><i class="face"><img src="img/team/ilya.jpg" alt="" width="56" height="56" loading="lazy"></i><i class="face"><img src="img/team/aleksandr.jpg" alt="" width="56" height="56" loading="lazy"></i><i class="more">+6</i></div>
@@ -213,7 +213,7 @@
     <div class="rv rv--you rv--a"><span>Здесь может<br>быть ваше фото</span><a class="rv__cta" href="https://t.me/ASILOhelperBot?start=site_reel_start" target="_blank" rel="noopener" draggable="false">Оставить заявку</a></div>
     <figure class="rv rv--ph rv--d" data-pair="h4" data-front><img src="img/rv/yulia.jpg" alt="Фото: Юлия" loading="lazy" draggable="false"><figcaption class="sticker" style="--r:3deg">Юлия</figcaption></figure>
     <figure class="rv rv--q rv--d rv--q-dark" data-pair="h4" hidden><blockquote>Удалось сдаться в&nbsp;аэропорту при&nbsp;наличии шенгена, пройти детеншн и&nbsp;интервью в&nbsp;полиции и&nbsp;получить красную карту всего через неделю. Команда была рядом</blockquote><figcaption><span class="sticker" style="--r:2deg">Сопровождение</span></figcaption></figure>
-    <a class="rv rv--more rv--e" href="otzyvy.html" draggable="false"><b>27</b>отзывов целиком →</a>
+    <a class="rv rv--more rv--e" href="reviews.html" draggable="false"><b>27</b>отзывов целиком →</a>
     <figure class="rv rv--q rv--e" data-pair="h6" data-front><blockquote>Мы&nbsp;с&nbsp;парнем заранее написали кучу вопросов о&nbsp;переезде и&nbsp;беженстве и&nbsp;на&nbsp;все получили четкие ответы. А&nbsp;еще таблицы, памятки и&nbsp;полезные контакты</blockquote><figcaption><span class="sticker" style="--r:-3deg">Консультация</span></figcaption></figure>
     <figure class="rv rv--ph rv--e" data-pair="h6" hidden><img src="img/rv/ross.jpg" alt="Фото: Ростислав" loading="lazy" draggable="false"><figcaption class="sticker" style="--r:-2deg">Ростислав</figcaption></figure>
     <figure class="rv rv--ph rv--h" data-pair="h7" data-front><img src="img/rv/sanya.jpg" alt="Фото: Саша" loading="lazy" draggable="false"><figcaption class="sticker" style="--r:3deg">Саша</figcaption></figure>
@@ -228,7 +228,7 @@
     <figure class="rv rv--q rv--a rv--q-dark" data-pair="h11" hidden><blockquote>Мы&nbsp;с&nbsp;партнером ехали в&nbsp;Барселону без&nbsp;четкого плана. Координатор ответил на&nbsp;все вопросы и&nbsp;остался на&nbsp;связи<span class="rv__x">. Сейчас у&nbsp;нас все хорошо</span></blockquote><figcaption><span class="sticker" style="--r:2deg">Консультация</span></figcaption></figure>
   </div>
   <div class="wrap reviews__foot">
-    <p>Это реальные люди: отзывы пришли нам после консультаций, работы над&nbsp;кейсом и&nbsp;сопровождения.<br><a class="reviews__all" href="otzyvy.html">Читать все отзывы →</a></p>
+    <p>Это реальные люди: отзывы пришли нам после консультаций, работы над&nbsp;кейсом и&nbsp;сопровождения.<br><a class="reviews__all" href="reviews.html">Читать все отзывы →</a></p>
     <div class="dots" aria-hidden="true"><i></i><i></i><i></i></div>
   </div>
 </section>
@@ -297,17 +297,17 @@
   <div class="wrap">
     <h2 data-reveal>Главные новости<br class="tel"> и&nbsp;материалы<span>статьи и&nbsp;гайды</span></h2>
     <div class="news__grid" data-reveal-group="0.08">
-      <a class="lead-art m-card m-photo" href="stati/lgbt-ubezhishche-gid.html" data-reveal>
+      <a class="lead-art m-card m-photo" href="articles/lgbt-asylum-guide.html" data-reveal>
         <img src="img/stati/lgbt-ubezhishche-gid.webp" alt="">
         <span>Главный гайд</span>
         <h3>Убежище в <br class="tel">Испании для&nbsp;ЛГБТ: <br class="tel">полный гайд</h3>
         <small>Основания · кейс · доказательства · интервью</small>
       </a>
       <div class="news__list">
-        <a class="art m-card" href="stati/podacha-v-aeroportu.html" data-reveal><img src="img/stati/podacha-v-aeroportu.webp" alt=""><div><small>Подача</small><b>Подача в&nbsp;аэропорту и&nbsp;транзитная виза ATV</b><span>6&nbsp;мин чтения</span></div></a>
-        <a class="art m-card" href="stati/intervyu.html" data-reveal><img src="img/stati/intervyu.webp" alt=""><div><small class="g">Интервью</small><b>Как проходит интервью в&nbsp;полиции</b><span>4&nbsp;мин чтения</span></div></a>
-        <a class="art m-card" href="stati/dokazatelstva.html" data-reveal><img src="img/stati/dokazatelstva.webp" alt=""><div><small>Кейс</small><b>Доказательства для&nbsp;ЛГБТ-кейса</b><span>4&nbsp;мин чтения</span></div></a>
-        <a class="more m-btn" href="stati.html" data-reveal>Читать остальные материалы <img class="m-arrow" src="img/arrow-red44.svg" alt="" width="44" height="44"></a>
+        <a class="art m-card" href="articles/airport-application.html" data-reveal><img src="img/stati/podacha-v-aeroportu.webp" alt=""><div><small>Подача</small><b>Подача в&nbsp;аэропорту и&nbsp;транзитная виза ATV</b><span>6&nbsp;мин чтения</span></div></a>
+        <a class="art m-card" href="articles/interview.html" data-reveal><img src="img/stati/intervyu.webp" alt=""><div><small class="g">Интервью</small><b>Как проходит интервью в&nbsp;полиции</b><span>4&nbsp;мин чтения</span></div></a>
+        <a class="art m-card" href="articles/lgbt-evidence.html" data-reveal><img src="img/stati/dokazatelstva.webp" alt=""><div><small>Кейс</small><b>Доказательства для&nbsp;ЛГБТ-кейса</b><span>4&nbsp;мин чтения</span></div></a>
+        <a class="more m-btn" href="articles.html" data-reveal>Читать остальные материалы <img class="m-arrow" src="img/arrow-red44.svg" alt="" width="44" height="44"></a>
       </div>
     </div>
   </div>
@@ -318,11 +318,11 @@
   <div class="wrap faq__grid">
 <!-- blok:faq -->
     <div class="faq__col">
-      <div class="faq__intro" data-reveal><h2>Остались<br>вопросы?</h2><p>Здесь самые частые. Не&nbsp;нашли ответ&nbsp;– напишите нам, ответим пн–пт.</p><a class="faq__all m-btn" href="voprosy.html">Все 31&nbsp;вопрос →</a></div>
-      <div class="q m-card" data-acc data-reveal><h3>Сколько стоят ваши услуги?</h3><p>Консультации стоят от&nbsp;50&nbsp;€. Работа над&nbsp;кейсом начинается от&nbsp;250&nbsp;€. Стоимость сопровождения мы&nbsp;рассчитываем индивидуально, она зависит от&nbsp;набора услуг&nbsp;– тарифы с&nbsp;шенгенской визой и&nbsp;ситой стоят дороже, но&nbsp;при&nbsp;работе в&nbsp;паре мы&nbsp;предлагаем скидку до&nbsp;20%.</p><a href="voprosy.html#q1">Все цены →</a></div>
+      <div class="faq__intro" data-reveal><h2>Остались<br>вопросы?</h2><p>Здесь самые частые. Не&nbsp;нашли ответ&nbsp;– напишите нам, ответим пн–пт.</p><a class="faq__all m-btn" href="faq.html">Все 31&nbsp;вопрос →</a></div>
+      <div class="q m-card" data-acc data-reveal><h3>Сколько стоят ваши услуги?</h3><p>Консультации стоят от&nbsp;50&nbsp;€. Работа над&nbsp;кейсом начинается от&nbsp;250&nbsp;€. Стоимость сопровождения мы&nbsp;рассчитываем индивидуально, она зависит от&nbsp;набора услуг&nbsp;– тарифы с&nbsp;шенгенской визой и&nbsp;ситой стоят дороже, но&nbsp;при&nbsp;работе в&nbsp;паре мы&nbsp;предлагаем скидку до&nbsp;20%.</p><a href="faq.html#q1">Все цены →</a></div>
     </div>
     <div class="faq__col">
-      <div class="q q--beige m-card" data-acc data-reveal><h3>Какие гарантии?</h3><p>Гарантировать одобрение не&nbsp;может никто: решение принимает испанское министерство, и&nbsp;каждый случай рассматривают отдельно. Если кто-то обещает «100% вероятность одобрения»&nbsp;– вас обманывают.</p><p>Мы&nbsp;гарантируем свою работу: все, что входит в&nbsp;договор, будет сделано. Кейс будет подробным, с&nbsp;доказательствами, переведенным и&nbsp;проверенным юристом, а&nbsp;вы&nbsp;не&nbsp;останетесь с&nbsp;процессом одни.</p><a href="voprosy.html#q4">Подробнее →</a></div>
+      <div class="q q--beige m-card" data-acc data-reveal><h3>Какие гарантии?</h3><p>Гарантировать одобрение не&nbsp;может никто: решение принимает испанское министерство, и&nbsp;каждый случай рассматривают отдельно. Если кто-то обещает «100% вероятность одобрения»&nbsp;– вас обманывают.</p><p>Мы&nbsp;гарантируем свою работу: все, что входит в&nbsp;договор, будет сделано. Кейс будет подробным, с&nbsp;доказательствами, переведенным и&nbsp;проверенным юристом, а&nbsp;вы&nbsp;не&nbsp;останетесь с&nbsp;процессом одни.</p><a href="faq.html#q4">Подробнее →</a></div>
       <div class="q q--short m-card" data-acc data-reveal><h3>Кто увидит мою историю?</h3><p>Только люди из&nbsp;команды, которые работают над&nbsp;вашим кейсом: координатор проекта, журналист и&nbsp;юрист. Другим людям и&nbsp;организациям мы&nbsp;ваши данные не&nbsp;передаем, а&nbsp;в&nbsp;отзывах и&nbsp;примерах не&nbsp;публикуем ничего без&nbsp;вашего согласия. Испанские власти получат кейс, когда вы&nbsp;сами решите его подать. Как мы&nbsp;храним данные&nbsp;– в&nbsp;<a href="privacy.html">Политике конфиденциальности</a>.</p></div>
     </div>
     <div class="faq__col">
@@ -356,10 +356,10 @@
       <div class="foot__about"><img src="img/logo-footer.svg" alt="asilohelp" width="234" height="38">
         <p>Помогаем ЛГБТ-людям из&nbsp;России и&nbsp;постсоветских стран переехать в&nbsp;Испанию и&nbsp;запросить международную защиту.</p>
         <p>Мы&nbsp;не&nbsp;адвокатское бюро. Материалы сайта&nbsp;– информация, а&nbsp;не&nbsp;юридическая консультация.</p></div>
-      <div class="foot__col foot__col--d"><b>Сайт</b><a href="https://t.me/ASILOhelperBot?start=site_footer_consult" target="_blank" rel="noopener">Консультации</a><a href="https://t.me/ASILOhelperBot?start=site_footer_caseinfo" target="_blank" rel="noopener">Работа с&nbsp;кейсом</a><a href="https://t.me/ASILOhelperBot?start=site_footer_soprinfo" target="_blank" rel="noopener">Сопровождение</a><a href="stati.html">Статьи и&nbsp;база знаний</a><a href="https://t.me/ASILOhelperBot?start=site_footer_start" target="_blank" rel="noopener">Оставить заявку</a></div>
+      <div class="foot__col foot__col--d"><b>Сайт</b><a href="https://t.me/ASILOhelperBot?start=site_footer_consult" target="_blank" rel="noopener">Консультации</a><a href="https://t.me/ASILOhelperBot?start=site_footer_caseinfo" target="_blank" rel="noopener">Работа с&nbsp;кейсом</a><a href="https://t.me/ASILOhelperBot?start=site_footer_soprinfo" target="_blank" rel="noopener">Сопровождение</a><a href="articles.html">Статьи и&nbsp;база знаний</a><a href="https://t.me/ASILOhelperBot?start=site_footer_start" target="_blank" rel="noopener">Оставить заявку</a></div>
       <div class="foot__col foot__col--d"><b>Мы&nbsp;в&nbsp;соц. сетях</b><a href="https://t.me/spainLGBTQ" target="_blank" rel="noopener">Telegram-канал</a><a href="https://www.instagram.com/rkhmanov/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@rkhmanov/" target="_blank" rel="noopener">YouTube</a></div>
-      <div class="foot__col foot__col--d"><b>Доп. информация</b><a href="legal.html">Правовая информация</a><a href="privacy.html">Политика конфиденциальности</a><a href="cookies.html">Политика cookie</a><a href="voprosy.html">Частые вопросы</a><a href="otzyvy.html">Отзывы</a></div>
-      <div class="foot__col foot__col--m"><b>Сайт</b><a href="https://t.me/ASILOhelperBot?start=site_footer_consult" target="_blank" rel="noopener">Консультации</a><a href="https://t.me/ASILOhelperBot?start=site_footer_caseinfo" target="_blank" rel="noopener">Работа с&nbsp;кейсом</a><a href="https://t.me/ASILOhelperBot?start=site_footer_soprinfo" target="_blank" rel="noopener">Сопровождение</a><a href="stati.html">Статьи</a><a href="o-nas.html">О&nbsp;нас</a><a href="otzyvy.html">Отзывы</a><a href="voprosy.html">Частые вопросы</a><a href="https://t.me/ASILOhelperBot?start=site_footer_start" target="_blank" rel="noopener">Оставить заявку</a></div>
+      <div class="foot__col foot__col--d"><b>Доп. информация</b><a href="legal.html">Правовая информация</a><a href="privacy.html">Политика конфиденциальности</a><a href="cookies.html">Политика cookie</a><a href="faq.html">Частые вопросы</a><a href="reviews.html">Отзывы</a></div>
+      <div class="foot__col foot__col--m"><b>Сайт</b><a href="https://t.me/ASILOhelperBot?start=site_footer_consult" target="_blank" rel="noopener">Консультации</a><a href="https://t.me/ASILOhelperBot?start=site_footer_caseinfo" target="_blank" rel="noopener">Работа с&nbsp;кейсом</a><a href="https://t.me/ASILOhelperBot?start=site_footer_soprinfo" target="_blank" rel="noopener">Сопровождение</a><a href="articles.html">Статьи</a><a href="about.html">О&nbsp;нас</a><a href="reviews.html">Отзывы</a><a href="faq.html">Частые вопросы</a><a href="https://t.me/ASILOhelperBot?start=site_footer_start" target="_blank" rel="noopener">Оставить заявку</a></div>
       <div class="foot__col foot__col--m"><b>Мы&nbsp;в&nbsp;сети</b><a href="https://t.me/spainLGBTQ" target="_blank" rel="noopener">Telegram-канал</a><a href="https://www.instagram.com/rkhmanov/" target="_blank" rel="noopener">Instagram</a><a href="https://www.youtube.com/@rkhmanov/" target="_blank" rel="noopener">YouTube</a></div>
       <div class="foot__col foot__col--m"><b>Документы</b><a href="legal.html">Правовая информация</a><a href="privacy.html">Политика конфиденциальности</a><a href="cookies.html">Политика cookie</a></div>
     </div>

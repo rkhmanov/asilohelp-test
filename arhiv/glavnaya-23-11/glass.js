@@ -80,9 +80,9 @@ if (!off) {
       align: "start",
       icon: h("span", { className: "nav-menu__label" }, "Услуги", h("img", { src: home + "img/chevron.svg", alt: "", width: 8, height: 4 })),
       items: [
-        { label: "Консультации", icon: icons.chat, onSelect: open("konsultacii.html") },
-        { label: "Работа с кейсом", icon: icons.folder, onSelect: open("keys.html") },
-        { label: "Сопровождение", icon: icons.route, onSelect: open("soprovozhdenie.html") },
+        { label: "Консультации", icon: icons.chat, onSelect: open("consultations.html") },
+        { label: "Работа с кейсом", icon: icons.folder, onSelect: open("case.html") },
+        { label: "Сопровождение", icon: icons.route, onSelect: open("support.html") },
         "separator",
         { label: "Все услуги", icon: icons.grid, onSelect: toHelp },
       ],
@@ -137,7 +137,7 @@ if (!off) {
   // якорь есть на этой странице (вопросы и заявка на страницах услуг) — ведем к нему, иначе на главную
   const anchor = (id) => (onHome || document.getElementById(id) ? "" : home + "index.html") + "#" + id;
   // «Вопросы»: свой блок #faq на странице, иначе страница всех вопросов
-  const faqHref = onHome || document.getElementById("faq") ? "#faq" : home + "voprosy.html";
+  const faqHref = onHome || document.getElementById("faq") ? "#faq" : home + "faq.html";
   mount((n) => {
     n.className = "tabbar-lg";
     n.addEventListener("click", (e) => {
@@ -152,8 +152,8 @@ if (!off) {
       defaultValue: document.documentElement.dataset.page || null,
       items: [
         { value: "help", label: "Услуги", icon: icons.help, href: anchor("help") },
-        { value: "us", label: "О нас", icon: icons.us, href: home + "o-nas.html" },
-        { value: "news", label: "Статьи", icon: icons.news, href: home + "stati.html" },
+        { value: "us", label: "О нас", icon: icons.us, href: home + "about.html" },
+        { value: "news", label: "Статьи", icon: icons.news, href: home + "articles.html" },
         { value: "faq", label: "Вопросы", icon: icons.faq, href: faqHref },
         { value: "apply", label: "Заявка", icon: icons.apply, href: anchor("apply") },
       ],

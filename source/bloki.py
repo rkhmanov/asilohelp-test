@@ -106,22 +106,23 @@ HOME_REEL = [
 # Страницы: какие услуги показывать в ленте, куда ведет «N отзывов» (N считается по source/reviews.py вместе с
 # новыми из канала, source/reviews-auto.json; буква – услуга, как в фильтре «Отзывов»), метки ссылок на бота
 STRANICY = {
-    'index.html':          dict(s=None, more=('otzyvy.html', None, 'целиком'), sub='что они пишут о работе с нами',
+    'index.html':          dict(s=None, more=('reviews.html', None, 'целиком'), sub='что они пишут о работе с нами',
                                 reel_tag='site_reel_chances', apply_tag='site_apply_start'),
-    'konsultacii.html':    dict(s='cl', more=('otzyvy.html#konsultacii', 'cl', 'о консультациях'), sub='что пишут после консультаций',
+    'consultations.html':    dict(s='cl', more=('reviews.html#konsultacii', 'cl', 'о консультациях'), sub='что пишут после консультаций',
                                 reel_tag='site_konsult_reel_chances', apply_tag='site_konsult_apply_start'),
-    'keys.html':           dict(s='k', more=('otzyvy.html#keys', 'k', 'о работе с кейсом'), sub='что пишут о работе с кейсом',
+    'case.html':           dict(s='k', more=('reviews.html#keys', 'k', 'о работе с кейсом'), sub='что пишут о работе с кейсом',
                                 reel_tag='site_keys_reel_case', apply_tag='site_keys_apply_start'),
-    'soprovozhdenie.html': dict(s='sv', more=('otzyvy.html#soprovozhdenie', 's', 'о сопровождении'), sub='что пишут о сопровождении',
+    'support.html': dict(s='sv', more=('reviews.html#soprovozhdenie', 's', 'о сопровождении'), sub='что пишут о сопровождении',
                                 reel_tag='site_soprpage_reel_chances', apply_tag='site_soprpage_apply_start'),
-    'otzyvy.html':         dict(apply_tag='site_reviews_apply_start'),
-    'voprosy.html':        dict(apply_tag='site_faq_apply_start'),
+    'reviews.html':         dict(apply_tag='site_reviews_apply_start'),
+    'faq.html':        dict(apply_tag='site_faq_apply_start'),
     # Саша 27.11: на «Статьях» и в каждой статье вместо «¿Hablamos?» – тот же блок заявки (pre – путь до корня сайта)
-    'stati.html':          dict(apply_tag='site_stati_apply_start'),
+    'articles.html':          dict(apply_tag='site_stati_apply_start'),
 }
-for _p in sorted((ROOT / 'source' / 'stati').glob('*.md')):
+for _p in sorted((ROOT / 'source' / 'articles').glob('*.md')):
     if _p.name != 'FORMAT.md':
-        STRANICY[f'stati/{_p.stem}.html'] = dict(apply_tag='site_art' + _p.stem.replace('-', '')[:40] + '_apply_start', pre='../')
+        _m = re.search(r'^metka:\s*(\S+)', _p.read_text(encoding='utf-8'), re.M)  # старая метка статьи (см. build_stati.py)
+        STRANICY[f'articles/{_p.stem}.html'] = dict(apply_tag='site_art' + (_m.group(1) if _m else _p.stem).replace('-', '')[:40] + '_apply_start', pre='../')
 
 BOT = 'https://t.me/ASILOhelperBot?start='
 e = html.escape

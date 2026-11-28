@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """Собирает раздел «Статьи и база знаний» тестового сайта.
 
-Из source/stati/<slug>.md (формат — source/stati/FORMAT.md) делает:
-  - stati/<slug>.html — страницы статей;
-  - stati.html — список статей с рубриками;
-  - o-nas.html — «О нас» (тело страницы в source/o-nas.body.html), чтобы шапка и подвал были одинаковые.
+Из source/articles/<slug>.md (формат — source/articles/FORMAT.md) делает:
+  - articles/<slug>.html — страницы статей (адрес на бою: asilohelp.com/articles/<slug>);
+  - articles.html — список статей с рубриками;
+  - about.html — «О нас» (тело страницы в source/o-nas.body.html), чтобы шапка и подвал были одинаковые.
 
 Запуск из корня репозитория:  python3 source/build_stati.py
 Нужен пакет markdown:  pip install markdown
@@ -23,14 +23,14 @@ except ImportError:
     sys.exit("Нужен пакет markdown: pip install markdown")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-SRC = ROOT / "source" / "stati"
-OUT = ROOT / "stati"
+SRC = ROOT / "source" / "articles"
+OUT = ROOT / "articles"
 CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=4">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании"]
 TODAY = "23.11.2026"
-MUST = ["podacha-v-aeroportu", "dokazatelstva", "intervyu"]  # «Стоит прочитать» на stati.html
+MUST = ["airport-application", "lgbt-evidence", "interview"]  # «Стоит прочитать» на articles.html
 
 # ── общие куски ──────────────────────────────────────────────────────────────
 
@@ -53,7 +53,7 @@ def head(title, desc, pre, page):
 <link rel="stylesheet" href="{pre}pages.css?v={V}">{CHIT.format(pre=pre) if page in ("news", "faq") else ""}
 <link rel="stylesheet" href="{pre}bloki.css?v=10">
 <script type="importmap">{{"imports":{{"react":"./{pre}vendor/react/react.mjs","react/jsx-runtime":"./{pre}vendor/react/react.mjs","react-dom/client":"./{pre}vendor/react/react.mjs","glisse":"./{pre}vendor/glisse/index.js"}}}}</script>
-<script type="module" src="{pre}glass.js?v=15"></script>
+<script type="module" src="{pre}glass.js?v=16"></script>
 <script>(function(){{var r=document.documentElement;function z(){{var w=window.innerWidth;r.style.setProperty('--z',w<=480?w/390:(w>=1100&&w!==1440)?Math.min(w/1440,1.2):1);}}z();addEventListener('resize',z);}})();document.documentElement.classList.add('m-js');</script>
 </head>
 <body>
@@ -63,9 +63,9 @@ def head(title, desc, pre, page):
     <a class="hdr__logo" href="{pre}index.html" aria-label="asilohelp — на главную"><img src="{pre}img/logo.svg" alt="asilohelp" width="197" height="32"></a>
     <nav aria-label="Меню">
       <a href="{pre}index.html#help">Услуги</a>
-      <a href="{pre}stati.html"{' aria-current="page"' if page == 'news' else ''}>Статьи</a>
-      <!-- «О нас» временно скрыто (Саша, 27.11.2026): вернуть ссылку на {pre}o-nas.html -->
-      <a href="{pre}voprosy.html">Вопросы</a>
+      <a href="{pre}articles.html"{' aria-current="page"' if page == 'news' else ''}>Статьи</a>
+      <!-- «О нас» временно скрыто (Саша, 27.11.2026): вернуть ссылку на {pre}about.html -->
+      <a href="{pre}faq.html">Вопросы</a>
     </nav>
     <div class="hdr__cta">
       <a class="hdr__bot m-btn" href="{BOT}site_header" target="_blank" rel="noopener">Telegram-бот</a>
@@ -114,6 +114,8 @@ def parse(path):
             k, v = line.split(":", 1)
             meta[k.strip()] = re.sub(r"\s+#.*$", "", v.strip())
     meta["slug"] = path.stem
+    # metka – часть меток бота (site_art<metka>_…); у статей до 28.11.2026 – старый русский адрес, чтобы CRM считала их как раньше
+    meta["metka"] = meta.get("metka") or path.stem
     meta["body"] = m.group(2)
     meta["order"] = int(meta.get("order") or 99)
     for k in ("title", "cat", "img", "lead"):
@@ -188,7 +190,7 @@ def render_body(a, pre):
 
 def card(a, pre, wide=False, extra=""):
     cls = "card m-card" + (" card--wide" if wide else "") + extra
-    return (f'<a class="{cls}" href="{pre}stati/{a["slug"]}.html" data-cat="{html.escape(a["cat"])}" data-reveal>'
+    return (f'<a class="{cls}" href="{pre}articles/{a["slug"]}.html" data-cat="{html.escape(a["cat"])}" data-reveal>'
             f'<div class="card__img"><img src="{pre}img/{a["img"]}" alt="" loading="lazy"{a["pos_attr"]}><span class="chip">{html.escape(a["cat"])}</span></div>'
             f'<div class="card__body"><h3>{html.escape(a["short"] if not wide else a["title"])}</h3>'
             f'<p>{html.escape(a["lead"])}</p><small>{a["min"]} мин чтения</small></div></a>')
@@ -233,7 +235,7 @@ ART_JS = """<script>
 def article_page(a, arts):
     pre = "../"
     body, toc = render_body(a, pre)
-    place = "art" + a["slug"].replace("-", "")[:40]
+    place = "art" + a["metka"].replace("-", "")[:40]
     same = [x for x in arts if x is not a and x["cat"] == a["cat"]]
     rest = [x for x in arts if x is not a and x not in same]
     nxt = (same + sorted(rest, key=lambda x: abs(x["order"] - a["order"])))[:3]
@@ -251,7 +253,7 @@ def article_page(a, arts):
 <div class="progress" aria-hidden="true"></div>
 <main id="top" class="art-pg">
   <div class="wrap">
-    <nav class="crumb" aria-label="Навигация"><a href="{pre}index.html">Главная</a> / <a href="{pre}stati.html">Статьи</a> / <a href="{pre}stati.html#cat={html.escape(a['cat'])}">{html.escape(a['cat'])}</a></nav>
+    <nav class="crumb" aria-label="Навигация"><a href="{pre}index.html">Главная</a> / <a href="{pre}articles.html">Статьи</a> / <a href="{pre}articles.html#cat={html.escape(a['cat'])}">{html.escape(a['cat'])}</a></nav>
     <div class="art-layout">
       <article class="paper">
         <header class="paper__head">
@@ -259,7 +261,7 @@ def article_page(a, arts):
           <h1>{html.escape(a['title'])}</h1>
           <div class="meta"><span>{a['min']} мин чтения</span><span>Обновлено: {TODAY}</span></div>
           <p class="paper__lead">{html.escape(a['lead'])}</p>
-          <div class="share"><button type="button" data-share>Поделиться</button><button type="button" data-copy>Скопировать ссылку</button><a href="https://t.me/share/url?url=https%3A%2F%2Fasilohelp.com%2Fstati%2F{a['slug']}" target="_blank" rel="noopener">Отправить в Telegram</a></div>
+          <div class="share"><button type="button" data-share>Поделиться</button><button type="button" data-copy>Скопировать ссылку</button><a href="https://t.me/share/url?url=https%3A%2F%2Fasilohelp.com%2Farticles%2F{a['slug']}" target="_blank" rel="noopener">Отправить в Telegram</a></div>
         </header>
         <div class="paper__img"><img src="{pre}img/{a['img']}" alt=""{a['pos_attr']}></div>
         <div class="prose">
@@ -279,7 +281,7 @@ def article_page(a, arts):
     </section>
 
   </div>
-{bloki.blok('zayavka', bloki.zayavka('stati/' + a['slug'] + '.html'))}
+{bloki.blok('zayavka', bloki.zayavka('articles/' + a['slug'] + '.html'))}
 
 </main>
 {jsonld}
@@ -304,7 +306,7 @@ LIST_JS = """<script>
 </script>"""
 
 
-WIDE = {"kto-mozhet-zaprosit": "left", "kejs": "right", "do-otezda": "left"}
+WIDE = {"who-can-apply": "left", "writing-your-case": "right", "before-leaving": "left"}
 
 
 def list_page(arts):
@@ -314,7 +316,7 @@ def list_page(arts):
     must = [by[s] for s in MUST if s in by] or arts[1:4]
     cats = [c for c in CATS if any(a["cat"] == c for a in arts)]
     must_html = "".join(
-        f'<a href="stati/{a["slug"]}.html"><span class="n"><b>{i:02d}</b>{html.escape(a["cat"])}</span><strong>{html.escape(a["short"])}</strong><span>{a["min"]} мин чтения</span></a>'
+        f'<a href="articles/{a["slug"]}.html"><span class="n"><b>{i:02d}</b>{html.escape(a["cat"])}</span><strong>{html.escape(a["short"])}</strong><span>{a["min"]} мин чтения</span></a>'
         for i, a in enumerate(must, 1))
     # Figma 5120:2863 (Саша, 27.11.2026): большие карточки чередуются – слева, справа, слева;
     # между ними ряды из трех, последние две статьи – по половине ряда (сетка в chitaemost.css)
@@ -352,7 +354,7 @@ def list_page(arts):
     </section>
 
     <div class="top">
-      <a class="feat m-card" href="stati/{lead['slug']}.html" data-reveal>
+      <a class="feat m-card" href="articles/{lead['slug']}.html" data-reveal>
         <div class="feat__text">
           <span class="tag">Главный гайд · {html.escape(lead['cat'])}</span>
           <h2>{html.escape(lead['title'])}</h2>
@@ -374,7 +376,7 @@ def list_page(arts):
     </section>
 
   </div>
-{bloki.blok('zayavka', bloki.zayavka('stati.html'))}
+{bloki.blok('zayavka', bloki.zayavka('articles.html'))}
 
 </main>
 """ + foot(pre, LIST_JS)
@@ -426,7 +428,7 @@ def page_404():
   <p class="e404__lead">Возможно, ссылка устарела или в адресе опечатка. Начните с главной или загляните в статьи: там все этапы защиты по шагам.</p>
   <div class="e404__btns">
     <a class="btn btn--accent btn--pill m-btn m-btn--accent" href="index.html">На главную <img class="m-arrow" src="img/arrow-white46.svg" alt="" width="46" height="46"></a>
-    <a class="btn e404__light m-btn" href="stati.html">Статьи и база знаний</a>
+    <a class="btn e404__light m-btn" href="articles.html">Статьи и база знаний</a>
   </div>
 </div></main>
 """
@@ -438,17 +440,17 @@ def page_404():
 def main():
     arts = sorted((parse(p) for p in SRC.glob("*.md") if p.name != "FORMAT.md"), key=lambda a: (a["order"], a["slug"]))
     if not arts:
-        sys.exit("нет статей в source/stati")
+        sys.exit("нет статей в source/articles")
     OUT.mkdir(exist_ok=True)
     for old in OUT.glob("*.html"):
         old.unlink()
     for a in arts:
         (OUT / f"{a['slug']}.html").write_text(typo(article_page(a, arts)), encoding="utf-8")
-    (ROOT / "stati.html").write_text(typo(list_page(arts).replace("start=site_statya_", "start=site_stati_")), encoding="utf-8")  # метка кнопок: site_stati_…
+    (ROOT / "articles.html").write_text(typo(list_page(arts).replace("start=site_statya_", "start=site_stati_")), encoding="utf-8")  # метка кнопок: site_stati_…
     if (ROOT / "source" / "o-nas.body.html").exists():
-        (ROOT / "o-nas.html").write_text(typo(about_page().replace("start=site_statya_", "start=site_onas_")), encoding="utf-8")  # метка кнопок: site_onas_…
+        (ROOT / "about.html").write_text(typo(about_page().replace("start=site_statya_", "start=site_onas_")), encoding="utf-8")  # метка кнопок: site_onas_…
     (ROOT / "404.html").write_text(typo(page_404()), encoding="utf-8")  # страница 404 (метки site_404_…)
-    print(f"статей: {len(arts)} → stati/, stati.html" + (", o-nas.html" if (ROOT / 'o-nas.html').exists() else ""))
+    print(f"статей: {len(arts)} → articles/, articles.html" + (", about.html" if (ROOT / 'about.html').exists() else ""))
 
 
 if __name__ == "__main__":

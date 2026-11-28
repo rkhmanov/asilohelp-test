@@ -65,7 +65,7 @@ function mount(where, el) {
   if (link) {
     const home = document.documentElement.dataset.home || "";
     const ico = (...d) => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d.map((x) => `<path d="${x}"/>`).join("")}</svg>`;
-    // Страницы услуг пока не готовы (Саша, 26.11.2026): пункты ведут в разделы бота. Вернуть страницы – home + "konsultacii.html" и т. д.
+    // Страницы услуг пока не готовы (Саша, 26.11.2026): пункты ведут в разделы бота. Вернуть страницы – home + "consultations.html" и т. д.
     const BOT = "https://t.me/ASILOhelperBot?start=";
     const help = document.getElementById("help") ? "#help" : home + "index.html#help";
     const items = [
@@ -179,7 +179,7 @@ if (!off) {
   // якорь есть на этой странице (вопросы и заявка на страницах услуг) — ведем к нему, иначе на главную
   const anchor = (id) => (onHome || document.getElementById(id) ? "" : home + "index.html") + "#" + id;
   // «Вопросы»: свой блок #faq на странице, иначе страница всех вопросов
-  const faqHref = onHome || document.getElementById("faq") ? "#faq" : home + "voprosy.html";
+  const faqHref = onHome || document.getElementById("faq") ? "#faq" : home + "faq.html";
   mount((n) => {
     n.className = "tabbar-lg";
     n.addEventListener("click", (e) => {
@@ -198,8 +198,8 @@ if (!off) {
       items: [
         { value: "help", label: "Услуги", icon: icons.help, href: anchor("help") },
         // «О нас» временно скрыто (Саша, 27.11.2026); вернуть – раскомментировать строку и поменять «/ 4» на «/ 5» в site.css (.tabbar-lg)
-        // { value: "us", label: "О нас", icon: icons.us, href: home + "o-nas.html" },
-        { value: "news", label: "Статьи", icon: icons.news, href: home + "stati.html" },
+        // { value: "us", label: "О нас", icon: icons.us, href: home + "about.html" },
+        { value: "news", label: "Статьи", icon: icons.news, href: home + "articles.html" },
         { value: "faq", label: "Вопросы", icon: icons.faq, href: faqHref },
         { value: "apply", label: "Заявка", icon: icons.apply, href: "https://t.me/ASILOhelperBot?start=site_tabbar_start" },
       ],
