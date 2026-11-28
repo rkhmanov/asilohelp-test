@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "stati"
 OUT = ROOT / "stati"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=3">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=4">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании"]
@@ -288,15 +288,6 @@ def article_page(a, arts):
 
 # ── список статей ───────────────────────────────────────────────────────────
 
-KB_TOPICS = [
-    ("До отъезда", "паспорт, виза, документы, деньги, дела в России"),
-    ("Кейс", "как написать историю и что в ней важно"),
-    ("Доказательства", "что собрать, как перевести и заверить"),
-    ("Подача", "в аэропорту и в Испании, первый визит в полицию"),
-    ("Интервью", "как проходит и как подготовиться"),
-    ("Что дальше", "красная карта, NIE, TIE, работа, программа приема"),
-]
-
 LIST_JS = """<script>
   // рубрики: фильтр карточек, рубрика в адресе (#cat=Кейс)
   (() => {
@@ -322,9 +313,6 @@ def list_page(arts):
     by = {a["slug"]: a for a in arts}
     must = [by[s] for s in MUST if s in by] or arts[1:4]
     cats = [c for c in CATS if any(a["cat"] == c for a in arts)]
-    kb_list = "".join(
-        f'<a href="{BOT}site_articles_kb" target="_blank" rel="noopener"><i>{i:02d}</i><b>{t}</b><span>{d}</span><em>↗</em></a>'
-        for i, (t, d) in enumerate(KB_TOPICS, 1))
     must_html = "".join(
         f'<a href="stati/{a["slug"]}.html"><span class="n"><b>{i:02d}</b>{html.escape(a["cat"])}</span><strong>{html.escape(a["short"])}</strong><span>{a["min"]} мин чтения</span></a>'
         for i, a in enumerate(must, 1))
@@ -337,25 +325,30 @@ def list_page(arts):
                    for i, a in enumerate(items))
     filters = '<button type="button" data-cat="all" aria-pressed="true">Все</button>' + "".join(
         f'<button type="button" data-cat="{html.escape(c)}" aria-pressed="false">{html.escape(c)}</button>' for c in cats)
-    return head("Статьи и база знаний", "Гайды о международной защите в Испании для ЛГБТ-людей: кейс, доказательства, подача, интервью, документы и жизнь после.", pre, "news") + f"""
+    return head("Статьи и гайды", "Гайды о международной защите в Испании для ЛГБТ-людей: кейс, доказательства, подача, интервью, документы и жизнь после.", pre, "news") + f"""
 <main id="top" class="pg">
   <div class="wrap">
     <div class="pg-head" data-reveal>
-      <h1>Статьи и база знаний<span>о защите в Испании</span></h1>
-      <p>Чтобы понимать процедуру и чувствовать себя увереннее.<span class="pg-head__gap"></span> Пишем по своему опыту и опыту людей, которые прошли этот путь с нами.</p>
+      <h1>Статьи и гайды<span>о защите в Испании</span></h1>
+      <p>Чтобы понимать процедуру и чувствовать себя увереннее.<span class="pg-head__gap"></span> Пишем по своему опыту и опыту людей, которые прошли этот путь.</p>
     </div>
 
-    <section class="kbx" id="kb" data-reveal>
-      <div>
-        <span class="pill">Бесплатно · в Telegram-боте</span>
-        <h2>Полная база знаний<br>о защите в <span class="mark">Испании</span></h2>
-        <p>Пошаговые гайды и чек-листы: от загранпаспорта и визы до интервью, красной карты и жизни после. Бот пришлет ссылку на базу сразу после подписки на канал.</p>
-        <div class="kbx__btns">
-          <a class="btn btn--white m-btn" href="{BOT}site_articles_kb" target="_blank" rel="noopener">Получить базу знаний <img class="m-arrow" src="img/arrow-dark.svg" alt="" width="44" height="44"></a>
-          <a class="ghost" href="#fresh">или читайте статьи ниже ↓</a>
+    <!-- база знаний как на главной (Figma 5120:2863, Саша 28.11.2026) -->
+    <section class="kbs" id="kb">
+      <div class="kb__box kb__box--v2" data-reveal>
+        <div class="kb__title">База знаний</div>
+        <p class="kb__ver">версия 1.6</p>
+        <p class="kb__lead">Все, что мы узнали на своем опыте: загранпаспорт и виза, интервью, красная карта и гражданство</p>
+        <div class="kb__nums">
+          <div><b>12</b><span>авторов<br>и редакторов</span></div>
+          <div><b>1800+</b><span>регулярных<br>пользователей</span></div>
+          <div><b>37</b><span>гайдов<br>и чек-листов</span></div>
         </div>
+        <a class="btn btn--accent btn--pill m-btn m-btn--accent" href="{BOT}site_articles_kb" target="_blank" rel="noopener"><span class="up">Забрать бесплатно</span> <img class="m-arrow" src="{pre}img/arrow-white46.svg" alt="" width="46" height="46"></a>
+        <div class="fl fl--screens m-float" style="--dur:10s;--lift:-8px" aria-hidden="true"><img src="{pre}img/kb-screens.jpg" alt=""></div>
+        <div class="fl fl--timeline m-float" style="--dur:12s;--delay:-4s;--lift:-7px" aria-hidden="true"><img src="{pre}img/kb-timeline.jpg" alt=""><p>Весь путь на одной схеме · автор: Мила Юма</p></div>
+        <div class="fl fl--inside m-float" style="--dur:9s;--delay:-2s;--lift:-10px" aria-hidden="true"><b>Внутри</b><span>До отъезда</span><span>Кейс</span><span>Доказательства</span><span>Интервью</span><span>Подача в Испании</span></div>
       </div>
-      <div class="kbx__list"><small>Что внутри</small>{kb_list}</div>
     </section>
 
     <div class="top">
