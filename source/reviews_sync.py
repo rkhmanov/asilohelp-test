@@ -4,7 +4,7 @@
 Бот @ASILOhelperBot — админ закрытого канала «отзывы» и записывает каждый пересланный туда отзыв (asilo-bot,
 src/sitereviews.ts). Отсюда их забираем: GET https://crm.asilohelp.com/site/reviews.
 
-Тексты — как прислали, без правки опечаток. Имя — настоящее из CRM или из Telegram по-русски (ник → «Клиент»).
+Тексты — как прислали, без правки опечаток (обращения к Саше заменяются при сборке, см. ZAMENA в reviews.py). Имя — настоящее из CRM или из Telegram по-русски (ник → «Клиент»).
 Ссылки t.me из текста вырезаем (на канал отзывов с сайта не ведем). Услуги (s) угадываем по словам в тексте;
 поправить можно руками в reviews-auto.json — при следующем заборе правка сохранится (по id).
 Если отзыв уже есть в старом списке R (source/reviews.py) — второй раз не добавляем.
@@ -106,6 +106,9 @@ def main():
     added = len({r['id'] for r in out} - set(by_id))
     reviews.AUTO.write_text(json.dumps(out, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print(f'Отзывов из канала: {len(out)}, новых: {added}')
+    for r in out:  # замены «Саша» → «команда/ребята» есть только для старых текстов (reviews.ZAMENA)
+        if not r.get('hidden') and 'Саш' in reviews.bez_sashi(r['text']):
+            print(f'::warning::В новом отзыве {r["id"]} ({r["name"]}) есть «Саша» – при желании добавьте замену в ZAMENA (source/reviews.py)')
     reviews.main()
     subprocess.run([sys.executable, str(HERE / 'bloki.py')], check=True)
 
