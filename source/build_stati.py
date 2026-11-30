@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=10">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=11">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -391,23 +391,36 @@ ART_JS = """<script>
 
 
 def paper_img(a, pre):
-    """Обложка статьи. img_tel: – отдельная обложка для телефона целиком, без обрезки (типографские обложки с цифрами)."""
+    """Обложка статьи на самом верху (Саша, 30.11.2026). Поверх фото снизу – рубрика и «Следим за новостями, обновляем»
+    (точка пульсирует), сверху и снизу легкое затемнение. Источник фото – очень мелко внизу справа и только когда этого
+    требует лицензия (не CC0 и не общественное достояние). «Что на фото» уходит в alt.
+    img_tel: – отдельная обложка для телефона целиком, без обрезки (типографские обложки с цифрами)."""
+    c = foto_parts(a)
+    alt = html.escape(c[0]) if c else ""
+    over = (f'<div class="paper__over"><span class="tag">{html.escape(a['cat'])}</span>'
+            + ('<span class="live"><i aria-hidden="true"></i>Следим за новостями, обновляем</span>' if a.get('novost') == 'da' else '')
+            + '</div>' + foto_credit(a))
     if a.get("img_tel"):
-        return (f'<div class="paper__img paper__img--tel"><picture><source media="(max-width: 600px)" srcset="{pre}img/{a["img_tel"]}">'
-                f'<img src="{pre}img/{a["img"]}" alt=""{a["pos_attr"]}></picture></div>')
-    return f'<div class="paper__img"><img src="{pre}img/{a["img"]}" alt=""{a["pos_attr"]}></div>' + foto_credit(a)
+        return (f'<div class="paper__img paper__img--tel paper__img--over"><picture><source media="(max-width: 600px)" srcset="{pre}img/{a["img_tel"]}">'
+                f'<img src="{pre}img/{a["img"]}" alt="{alt}"{a["pos_attr"]}></picture>{over}</div>')
+    return f'<div class="paper__img paper__img--over"><img src="{pre}img/{a["img"]}" alt="{alt}"{a["pos_attr"]}>{over}</div>'
+
+
+def foto_parts(a):
+    """foto: Подпись | Автор / Источник | Лицензия | ссылка на страницу фото"""
+    if not a.get("foto"):
+        return None
+    c = [x.strip() for x in a["foto"].split("|")]
+    return c + [""] * (4 - len(c))
 
 
 def foto_credit(a):
-    """Подпись к реальному фото, как у Медузы: «что на фото» и строкой ниже автор / источник, лицензия.
-    В шапке статьи: foto: Подпись | Автор / Источник | Лицензия | ссылка на страницу фото"""
-    if not a.get("foto"):
+    """Источник фото мелко поверх низа обложки – только если лицензия требует указать автора."""
+    c = foto_parts(a)
+    if not c or c[2].upper().replace(" ", "") in ("", "CC0", "CC01.0", "PD", "PUBLICDOMAIN"):
         return ""
-    c = [x.strip() for x in a["foto"].split("|")]
-    c += [""] * (4 - len(c))
     lic = f'<a href="{html.escape(c[3])}" target="_blank" rel="noopener nofollow">{html.escape(c[2])}</a>' if c[3] else html.escape(c[2])
-    return (f'<p class="paper__foto"><span>{html.escape(c[0])}</span>'
-            f'<small>{html.escape(c[1])}{", " + lic if c[2] else ""}</small></p>')
+    return f'<small class="paper__src">Фото: {html.escape(c[1])}, {lic}</small>'
 
 
 def article_page(a, arts):
@@ -438,7 +451,6 @@ def article_page(a, arts):
       <article class="paper paper--cover-top">
         {paper_img(a, pre)}
         <header class="paper__head">
-          <span class="tag">{html.escape(a['cat'])}</span>{'<span class="live"><i aria-hidden="true"></i>Следим за новостями, обновляем</span>' if a.get('novost') == 'da' else ''}
           <h1>{html.escape(a['title'])}</h1>
           <div class="meta"><span>{a['min']} мин чтения</span><span>Обновлено: {html.escape(a.get('obnovleno') or TODAY)}</span></div>
           <p class="paper__lead">{html.escape(a['lead'])}</p>
