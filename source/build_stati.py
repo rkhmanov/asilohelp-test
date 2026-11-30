@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=7">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=9">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -395,7 +395,19 @@ def paper_img(a, pre):
     if a.get("img_tel"):
         return (f'<div class="paper__img paper__img--tel"><picture><source media="(max-width: 600px)" srcset="{pre}img/{a["img_tel"]}">'
                 f'<img src="{pre}img/{a["img"]}" alt=""{a["pos_attr"]}></picture></div>')
-    return f'<div class="paper__img"><img src="{pre}img/{a["img"]}" alt=""{a["pos_attr"]}></div>'
+    return f'<div class="paper__img"><img src="{pre}img/{a["img"]}" alt=""{a["pos_attr"]}></div>' + foto_credit(a)
+
+
+def foto_credit(a):
+    """Подпись к реальному фото, как у Медузы: «что на фото» и строкой ниже автор / источник, лицензия.
+    В шапке статьи: foto: Подпись | Автор / Источник | Лицензия | ссылка на страницу фото"""
+    if not a.get("foto"):
+        return ""
+    c = [x.strip() for x in a["foto"].split("|")]
+    c += [""] * (4 - len(c))
+    lic = f'<a href="{html.escape(c[3])}" target="_blank" rel="noopener nofollow">{html.escape(c[2])}</a>' if c[3] else html.escape(c[2])
+    return (f'<p class="paper__foto"><span>{html.escape(c[0])}</span>'
+            f'<small>{html.escape(c[1])}{", " + lic if c[2] else ""}</small></p>')
 
 
 def article_page(a, arts):
