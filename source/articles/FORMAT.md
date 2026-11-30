@@ -1,5 +1,7 @@
 # Формат исходника статьи (source/articles/<slug>.md)
 
+Что собрать до текста, какие блоки ставить и чеклист – `docs/kak-pisat-stati.md`. Термины – `source/slovar.md`.
+
 Из этих файлов скрипт `source/build_stati.py` собирает страницы `articles/<slug>.html` и список на `articles.html`.
 
 ```
