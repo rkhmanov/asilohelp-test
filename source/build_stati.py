@@ -25,10 +25,10 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=4">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=5">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
-CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании"]
+CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
 TODAY = "23.11.2026"
 MUST = ["airport-application", "lgbt-evidence", "interview"]  # «Стоит прочитать» на articles.html
 
@@ -47,7 +47,7 @@ def head(title, desc, pre, page):
 <link rel="icon" href="{pre}img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">
 <link rel="preload" href="{pre}fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{pre}fonts/fonts.css?v=1">
+<link rel="stylesheet" href="{pre}fonts/fonts.css?v=2">
 <link rel="stylesheet" href="{pre}motion.css?v=18">
 <link rel="stylesheet" href="{pre}site.css?v=50">
 <link rel="stylesheet" href="{pre}pages.css?v={V}">{CHIT.format(pre=pre) if page in ("news", "faq") else ""}
@@ -142,7 +142,134 @@ def slugify_h(text, used):
     return s
 
 
-def render_body(a, pre):
+# ── блоки статей по макету Figma 5225:5245 / 5229:5337 (Саша, 30.11.2026), процесс – docs/kak-pisat-stati.md ──
+
+SLOVAR_MD = ROOT / "source" / "slovar.md"
+
+
+def slovar():
+    """source/slovar.md → {ключ в нижнем регистре: (слово, пояснение)}"""
+    out = {}
+    if not SLOVAR_MD.exists():
+        return out
+    for m in re.finditer(r"^## (.+?)\n(.*?)(?=^## |\Z)", SLOVAR_MD.read_text(encoding="utf-8"), re.S | re.M):
+        word, text = m.group(1).strip(), " ".join(m.group(2).split())
+        if text:
+            out[word.lower()] = (word, text)
+    return out
+
+
+SLOVAR = slovar()
+
+
+def md_inline(t):
+    h = markdown.markdown(t.strip())
+    return re.sub(r"^<p>(.*)</p>$", r"\1", h, flags=re.S)
+
+
+def cells(line, n):
+    parts = [x.strip() for x in line.split("|")]
+    return parts + [""] * (n - len(parts))
+
+
+def lines_of(body):
+    return [l for l in body.strip().splitlines() if l.strip()]
+
+
+def terms(body, a, used):
+    """[[слово]] или [[текст|ключ]] → слово с пунктиром и всплывающим пояснением из source/slovar.md"""
+    def rep(m):
+        txt, _, key = m.group(1).partition("|")
+        key = (key or txt).strip().lower()
+        if key not in SLOVAR:
+            sys.exit(f"{a['slug']}.md: термина «{key}» нет в source/slovar.md – допишите его туда")
+        used.add(key)
+        b = f'<button type="button" class="term" data-term="{html.escape(key)}">{txt.strip()}</button>'
+        # кнопка – отдельный блок в строке: точку или скобку после термина держим с ним, иначе она уезжает на новую строку
+        return f'<span class="nw">{b}{m.group(2)}</span>' if m.group(2) else b
+    return re.sub(r"\[\[([^\]]+)\]\]([.,;:!?)»]*)", rep, body)
+
+
+def blk_kto(arg, body, ctx):
+    rows, note = [], ""
+    for l in lines_of(body):
+        if l.startswith(">"):
+            note = md_inline(l[1:])
+            continue
+        name, sub, text = cells(l, 3)
+        rows.append(f'<div class="kto__i"><b>{html.escape(name)}</b><small>{html.escape(sub)}</small><p>{md_inline(text)}</p></div>')
+    return (f'<section class="kto"><h3 class="blk-label">{html.escape(arg or "Кто есть кто")}</h3><div class="kto__grid">{"".join(rows)}</div>'
+            + (f'<p class="kto__note">{note}</p>' if note else "") + "</section>")
+
+
+def blk_vazhno(arg, body, ctx):
+    return (f'<aside class="vazhno"><h3 class="blk-label"><i aria-hidden="true">!</i>{html.escape(arg or "Важно знать")}</h3>'
+            f'{markdown.markdown(body.strip())}</aside>')
+
+
+def blk_spoiler(arg, body, ctx):
+    return (f'<details class="spoil"><summary><b>{html.escape(arg)}</b><span class="spoil__btn"><em>Узнать</em><em>Свернуть</em> <i aria-hidden="true">↓</i></span></summary>'
+            f'<div class="spoil__body">{markdown.markdown(body.strip())}</div></details>')
+
+
+def blk_hronologiya(arg, body, ctx):
+    items = []
+    for l in lines_of(body):
+        when, what, flag = cells(l, 3)
+        cls = " is-now" if flag == "сейчас" else ""
+        items.append(f'<li class="hr__i{cls}"><b>{html.escape(when)}</b><p>'
+                     + ('<span class="hr__now">Вы здесь:</span> ' if cls else "") + f'{md_inline(what)}</p></li>')
+    return f'<ol class="hrono">{"".join(items)}</ol>'
+
+
+def blk_grafik(arg, body, ctx):
+    title, l1, l2, src = cells(arg, 4)
+    rows = [cells(l, 3) for l in lines_of(body)]
+    mx = max(max(float(r[1] or 0), float(r[2] or 0)) for r in rows) or 1
+    out = []
+    for name, v1, v2 in rows:
+        d = int(float(v1)) - int(float(v2)) if v2 else None
+        diff = "" if d is None else f'<span class="gr__d{" is-up" if d > 0 else ""}">{"+" if d > 0 else "−" if d < 0 else "±"}{abs(d)}</span>'
+        out.append(f'<div class="gr__row"><span class="gr__n">{html.escape(name)}</span><span class="gr__bars">'
+                   f'<i class="gr__b1" style="width:{float(v1) / mx * 100:.1f}%"></i>'
+                   + (f'<i class="gr__b2" style="width:{float(v2) / mx * 100:.1f}%"></i>' if v2 else "")
+                   + f'</span><span class="gr__v">{html.escape(v1)}{diff}</span></div>')
+    leg = f'<span class="gr__leg"><i class="gr__b1"></i>{html.escape(l1)}' + (f'<i class="gr__b2"></i>{html.escape(l2)}' if l2 else "") + "</span>"
+    return (f'<figure class="grafik"><figcaption><b>{html.escape(title)}</b>{leg}</figcaption>{"".join(out)}'
+            + (f'<p class="gr__src">{md_inline(src)}</p>' if src else "") + "</figure>")
+
+
+def blk_kartochki(arg, body, ctx):
+    cards = "".join(f'<div class="krt__i"><b><i aria-hidden="true">✓</i>{html.escape(h)}</b><p>{md_inline(t)}</p></div>'
+                    for h, t in (cells(l, 2) for l in lines_of(body)))
+    return f'<div class="krt">{cards}</div>'
+
+
+def blk_shagi(arg, body, ctx):
+    st = "".join(f'<li><b>{html.escape(h)}</b><p>{md_inline(t)}</p></li>' for h, t in (cells(l, 2) for l in lines_of(body)))
+    return f'<ol class="shagi">{st}</ol>'
+
+
+def blk_chitaite(arg, body, ctx):
+    x = ctx["by"].get(arg.strip())
+    if not x:
+        sys.exit(f"{ctx['a']['slug']}.md: «Читайте также» ведет на несуществующую статью «{arg}»")
+    return (f'<a class="also" href="{ctx["pre"]}articles/{x["slug"]}.html"><span class="also__img"><img src="{ctx["pre"]}img/{x["img"]}" alt="" loading="lazy"{x["pos_attr"]}></span>'
+            f'<span class="also__t"><small>Читайте также</small><b>{html.escape(x["title"])}</b><span>{html.escape(x["cat"])} · {x["min"]} мин чтения</span></span><i aria-hidden="true">→</i></a>')
+
+
+def blk_bot(arg, body, ctx):
+    title, btn = cells(arg, 2)
+    ctx["bot"] = (f'<aside class="botcta"><b>{html.escape(title or "Остались вопросы?")}</b>{markdown.markdown(body.strip())}'
+            f'<a class="m-btn" href="{BOT}site_{ctx["place"]}_start" target="_blank" rel="noopener">{html.escape(btn or "Задать вопрос")} <span aria-hidden="true">↗</span></a></aside>')
+    return ""  # плашка встает в самый конец статьи, после «Вопросов по теме» (как в Figma)
+
+
+BLOCKS = {"kto": blk_kto, "vazhno": blk_vazhno, "spoiler": blk_spoiler, "hronologiya": blk_hronologiya, "grafik": blk_grafik,
+          "kartochki": blk_kartochki, "shagi": blk_shagi, "chitaite": blk_chitaite, "bot": blk_bot}
+
+
+def render_body(a, pre, arts=()):
     body = a["body"]
     kb = (f'<a class="kbstrip" href="{BOT}site_articles_kb" target="_blank" rel="noopener">'
           f'<div><b>Полная версия – в базе знаний</b><span>Бесплатно: гайды, чек-листы и ссылки по всем этапам</span></div><em>Открыть в боте ↗</em></a>')
@@ -162,17 +289,31 @@ def render_body(a, pre):
         a["faq"] = qs
         faq_html = '<h2 id="voprosy">Вопросы по теме</h2>\n<div class="faqs">' + "".join(
             f"<details><summary>{html.escape(q)}</summary><div>{ans}</div></details>" for q, ans in qs) + "</div>"
+    # термины и блоки нового макета
+    used = set()
+    body = terms(body, a, used)
+    faq_html = terms(faq_html, a, used)
+    ctx = {"a": a, "pre": pre, "by": {x["slug"]: x for x in arts}, "place": "art" + a["metka"].replace("-", "")[:40]}
+    made = []
+    def blk(m):
+        made.append(BLOCKS[m.group(1)](m.group(2).strip(), m.group(3) or "", ctx))
+        return f"\n\nNEWBLOCK{len(made) - 1}\n\n"
+    body = re.sub(r"^:::(" + "|".join(BLOCKS) + r")[ \t]*([^\n]*)\n(?:(.*?)\n)??:::[ \t]*$", blk, body, flags=re.S | re.M)
+    a["terms"] = sorted(used)
     # блоки
     shorts = []
     def short(m):
         shorts.append('<div class="short"><b>Коротко</b>' + markdown.markdown(m.group(1).strip()) + "</div>")
         return f"\n\nSHORTBLOCK{len(shorts) - 1}\n\n"
     body = re.sub(r"^:::short\s*\n(.*?)\n:::\s*$", short, body, flags=re.S | re.M)
-    body = re.sub(r"^:::kb\s*\n(?:.*?\n)?:::\s*$", "\n\nKBBLOCK\n\n", body, flags=re.S | re.M)
+    body = re.sub(r"^:::kb\s*\n(?:.*?\n)??:::\s*$", "\n\nKBBLOCK\n\n", body, flags=re.S | re.M)
     out = markdown.markdown(body, extensions=["tables", "sane_lists"])
     for i, s in enumerate(shorts):
         out = out.replace(f"<p>SHORTBLOCK{i}</p>", s)
     out = out.replace("<p>KBBLOCK</p>", kb)
+    for i, b in enumerate(made):
+        out = out.replace(f"<p>NEWBLOCK{i}</p>", b)
+    out = out.replace("<p></p>", "")
     # якоря у h2 и оглавление
     used, toc = set(), []
     def h2(m):
@@ -185,7 +326,7 @@ def render_body(a, pre):
         toc.append(("voprosy", "Вопросы по теме"))
     # внешние ссылки — в новой вкладке
     out = re.sub(r'<a href="(https?://[^"]+)"', r'<a href="\1" target="_blank" rel="noopener"', out)
-    return out + faq_html, toc
+    return out + faq_html + ctx.get("bot", ""), toc
 
 
 def card(a, pre, wide=False, extra=""):
@@ -196,12 +337,8 @@ def card(a, pre, wide=False, extra=""):
             f'<p>{html.escape(a["lead"])}</p><small>{a["min"]} мин чтения</small></div></a>')
 
 
-def sources_html(a):
-    # Источник статьи (поле source:) на сайт не выводим: базу знаний с сайта даем только через бота, без ссылок
-    # на Notion и без «По материалам статей базы знаний …» (Саша, 30.11.2026). Поле source: – только для себя.
-    return ('<p class="src">Текст – общая информация, а не юридическая консультация: '
-            'правила и сроки меняются, а решение по вашей истории зависит от деталей. Нашли неточность – напишите нам в '
-            f'<a href="{BOT}site_articles_kb" target="_blank" rel="noopener">бот</a>.</p>')
+# Оговорку «Текст – общая информация, а не юридическая консультация…» в конце статьи убрали (Саша, 30.11.2026):
+# она есть в подвале каждой страницы. Поле source: в статье – только для себя, ссылок на Notion на сайте нет.
 
 
 ART_JS = """<script>
@@ -222,27 +359,62 @@ ART_JS = """<script>
     const msg = (b, t) => { const o = b.textContent; b.textContent = t; setTimeout(() => b.textContent = o, 1800); };
     document.querySelector('[data-copy]')?.addEventListener('click', e => navigator.clipboard?.writeText(location.href).then(() => msg(e.target, 'Ссылка скопирована')));
     const sh = document.querySelector('[data-share]');
+    // термины с пунктиром: по нажатию – пояснение из source/slovar.md (на телефоне – снизу экрана)
+    const defs = JSON.parse(document.getElementById('terms')?.textContent || '{}');
+    let pop = null, cur = null;
+    const close = () => { pop?.remove(); pop = null; cur?.setAttribute('aria-expanded', 'false'); cur = null; };
+    document.querySelectorAll('.term').forEach(t => {
+      t.setAttribute('aria-expanded', 'false');
+      t.addEventListener('click', e => {
+        e.stopPropagation();
+        if (cur === t) return close();
+        close();
+        const d = defs[t.dataset.term]; if (!d) return;
+        pop = document.createElement('div'); pop.className = 'termpop'; pop.setAttribute('role', 'dialog');
+        pop.innerHTML = '<b></b><button type="button" aria-label="Закрыть">×</button><p></p>';
+        pop.querySelector('b').textContent = d[0]; pop.querySelector('p').innerHTML = d[1];
+        pop.querySelector('button').addEventListener('click', close);
+        pop.addEventListener('click', e => e.stopPropagation());
+        document.body.appendChild(pop); cur = t; t.setAttribute('aria-expanded', 'true');
+        if (innerWidth > 600) {
+          const r = t.getBoundingClientRect(), w = pop.offsetWidth;
+          pop.style.left = Math.max(12, Math.min(r.left + scrollX, scrollX + innerWidth - w - 12)) + 'px';
+          pop.style.top = (r.bottom + scrollY + 10) + 'px';
+        } else pop.classList.add('termpop--sheet');
+      });
+    });
+    addEventListener('click', close); addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     if (sh) { if (navigator.share) sh.addEventListener('click', () => navigator.share({ title: document.title, url: location.href }).catch(() => {})); else sh.remove(); }
   })();
 </script>"""
 
 
+def paper_img(a, pre):
+    """Обложка статьи. img_tel: – отдельная обложка для телефона целиком, без обрезки (типографские обложки с цифрами)."""
+    if a.get("img_tel"):
+        return (f'<div class="paper__img paper__img--tel"><picture><source media="(max-width: 600px)" srcset="{pre}img/{a["img_tel"]}">'
+                f'<img src="{pre}img/{a["img"]}" alt=""{a["pos_attr"]}></picture></div>')
+    return f'<div class="paper__img"><img src="{pre}img/{a["img"]}" alt=""{a["pos_attr"]}></div>'
+
+
 def article_page(a, arts):
     pre = "../"
-    body, toc = render_body(a, pre)
+    body, toc = render_body(a, pre, arts)
     place = "art" + a["metka"].replace("-", "")[:40]
     same = [x for x in arts if x is not a and x["cat"] == a["cat"]]
     rest = [x for x in arts if x is not a and x not in same]
     nxt = (same + sorted(rest, key=lambda x: abs(x["order"] - a["order"])))[:3]
     toc_html = "".join(f'<a href="#{i}">{html.escape(t)}</a>' for i, t in toc)
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "inLanguage": "ru",
-          "author": {"@type": "Organization", "name": "asilohelp"}, "dateModified": "2026-11-23"}
+          "author": {"@type": "Organization", "name": "asilohelp"}, "dateModified": "-".join(reversed((a.get("obnovleno") or TODAY).split(".")))}
     if a.get("faq"):
         ld_faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", ans)}} for q, ans in a["faq"]]}
     else:
         ld_faq = None
-    jsonld = f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' + (
+    defs = {k: [SLOVAR[k][0], typo(html.escape(SLOVAR[k][1]))] for k in a.get("terms", [])}
+    terms_js = (f'<script type="application/json" id="terms">{json.dumps(defs, ensure_ascii=False)}</script>' if defs else "")
+    jsonld = terms_js + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' + (
         f'\n<script type="application/ld+json">{json.dumps(ld_faq, ensure_ascii=False)}</script>' if ld_faq else "")
     return head(a["title"], a["lead"], pre, "news") + f"""
 <div class="progress" aria-hidden="true"></div>
@@ -252,17 +424,16 @@ def article_page(a, arts):
     <div class="art-layout">
       <article class="paper">
         <header class="paper__head">
-          <span class="tag">{html.escape(a['cat'])}</span>
+          <span class="tag">{html.escape(a['cat'])}</span>{'<span class="live"><i aria-hidden="true"></i>Следим за новостями, обновляем</span>' if a.get('novost') == 'da' else ''}
           <h1>{html.escape(a['title'])}</h1>
-          <div class="meta"><span>{a['min']} мин чтения</span><span>Обновлено: {TODAY}</span></div>
+          <div class="meta"><span>{a['min']} мин чтения</span><span>Обновлено: {html.escape(a.get('obnovleno') or TODAY)}</span></div>
           <p class="paper__lead">{html.escape(a['lead'])}</p>
           <div class="share"><button type="button" data-share>Поделиться</button><button type="button" data-copy>Скопировать ссылку</button><a href="https://t.me/share/url?url=https%3A%2F%2Fasilohelp.com%2Farticles%2F{a['slug']}" target="_blank" rel="noopener">Отправить в Telegram</a></div>
         </header>
-        <div class="paper__img"><img src="{pre}img/{a['img']}" alt=""{a['pos_attr']}></div>
+        {paper_img(a, pre)}
         <div class="prose">
 {body}
         </div>
-        {sources_html(a)}
       </article>
       <aside class="aside">
         <nav class="toc" aria-label="На этой странице"><small>На этой странице</small>{toc_html}<a class="up" href="#top">↑ К началу</a></nav>
