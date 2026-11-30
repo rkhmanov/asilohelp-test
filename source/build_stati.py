@@ -142,7 +142,7 @@ def slugify_h(text, used):
     return s
 
 
-# ── блоки статей по макету Figma 5225:5245 / 5229:5337 (Саша, 30.11.2026), процесс – docs/kak-pisat-stati.md ──
+# ── блоки статей по макету Figma 5225:5245 / 5229:5337 (Саша, 30.11.2026), процесс – docs/oformlenie-statej.md ──
 
 SLOVAR_MD = ROOT / "source" / "slovar.md"
 

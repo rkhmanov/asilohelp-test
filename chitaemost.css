@@ -133,7 +133,7 @@
 
 /* ══ Статьи в новом стиле (Figma 5225:5245 компьютер / 5229:5337 телефон, Саша 30.11.2026) ══
    Основной текст – Montserrat, заголовки – Unbounded. Блоки размечаются в source/articles/*.md,
-   как – docs/kak-pisat-stati.md. Только для страниц статей (.art-pg). */
+   как – docs/oformlenie-statej.md. Только для страниц статей (.art-pg). */
 .art-pg .paper__lead, .art-pg .prose p, .art-pg .prose li, .art-pg .short p, .art-pg .prose details p,
 .art-pg .prose td, .art-pg .prose th, .termpop p { font-family: 'Montserrat', system-ui, sans-serif; }
 .art-pg .prose p, .art-pg .prose li { font-size: 17px; line-height: 1.7; }
