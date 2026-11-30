@@ -2,9 +2,9 @@
 title: Правый поворот в Испании: что нужно знать тем, кто подается на беженство
 short: Правый поворот в Испании
 cat: Законы и политика
-img: stati/pravyj-povorot-lyudi.webp
-pos: 50% 50%
-foto: Депутаты аплодируют Педро Санчесу после голосования об утверждении его премьером, 16 ноября 2023 года | VOX Congreso / Wikimedia Commons | CC0 | https://commons.wikimedia.org/wiki/File:Pleno_Investidura_S%C3%A1nchez_16%C2%B711%C2%B72023_D%C3%ADa_2.jpg
+img: stati/pravyj-povorot-pp-vox.webp
+pos: 50% 22%
+foto: Лидер Народной партии Альберто Нуньес Фейхоо и лидер Vox Сантьяго Абаскаль на встрече 5 сентября 2023 года | VOX Congreso / Wikimedia Commons | CC0 | https://commons.wikimedia.org/wiki/File:20230905_Reuni%C3%B3nSACyFeij%C3%B3o.jpg
 lead: PP выиграла всеобщие выборы 29 ноября и вместе с Vox и UPN получила большинство в Конгрессе. Для тех, кто просит убежища в Испании, пока не изменилось ничего: заявки рассматривают по тем же правилам, что и неделю назад.
 novost: da
 obnovleno: 30.11.2026
