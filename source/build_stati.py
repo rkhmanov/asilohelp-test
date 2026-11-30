@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=6">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=7">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -356,8 +356,9 @@ ART_JS = """<script>
     };
     addEventListener('scroll', on, { passive: true }); on();
     // поделиться / скопировать ссылку
-    const msg = (b, t) => { const o = b.textContent; b.textContent = t; setTimeout(() => b.textContent = o, 1800); };
-    document.querySelector('[data-copy]')?.addEventListener('click', e => navigator.clipboard?.writeText(location.href).then(() => msg(e.target, 'Ссылка скопирована')));
+    // кнопки-иконки: после копирования над кнопкой на 1,8 с всплывает «Ссылка скопирована»
+    const cp = document.querySelector('[data-copy]');
+    cp?.addEventListener('click', () => navigator.clipboard?.writeText(location.href).then(() => { cp.classList.add('is-ok'); setTimeout(() => cp.classList.remove('is-ok'), 1800); }));
     const sh = document.querySelector('[data-share]');
     // термины с пунктиром: по нажатию – пояснение из source/slovar.md (на телефоне – снизу экрана)
     const defs = JSON.parse(document.getElementById('terms')?.textContent || '{}');
@@ -428,7 +429,7 @@ def article_page(a, arts):
           <h1>{html.escape(a['title'])}</h1>
           <div class="meta"><span>{a['min']} мин чтения</span><span>Обновлено: {html.escape(a.get('obnovleno') or TODAY)}</span></div>
           <p class="paper__lead">{html.escape(a['lead'])}</p>
-          <div class="share"><button type="button" data-share>Поделиться</button><button type="button" data-copy>Скопировать ссылку</button><a href="https://t.me/share/url?url=https%3A%2F%2Fasilohelp.com%2Farticles%2F{a['slug']}" target="_blank" rel="noopener">Отправить в Telegram</a></div>
+          <div class="share share--ico"><button type="button" data-share aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" data-copy aria-label="Скопировать ссылку" title="Скопировать ссылку"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><a href="https://t.me/share/url?url=https%3A%2F%2Fasilohelp.com%2Farticles%2F{a['slug']}" target="_blank" rel="noopener" aria-label="Отправить в Telegram" title="Отправить в Telegram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.9 13 2.3 11.6c-1-.3-1-1 .2-1.5L20.5 3.2c.8-.3 1.6.2 1.4 1.2z"/></svg></a></div>
         </header>
         {paper_img(a, pre)}
         <div class="prose">
