@@ -275,3 +275,11 @@
 .prose details.spoil .spoil__body p { font-size: 17px; line-height: 1.7; }
 .prose details.spoil .spoil__body > * + * { margin-top: 16px; }
 @media (max-width: 600px) { .prose details.spoil .spoil__body p { font-size: 16px; } }
+
+/* Саша 30.11.2026: «Поделиться», «Скопировать ссылку» и «Telegram» – круглые иконки (Figma 5225:5659 / 5229:5775) */
+.share.share--ico { gap: 8px; }
+.share.share--ico button, .share.share--ico a { position: relative; width: 40px; height: 40px; min-height: 0; padding: 0; display: inline-flex; align-items: center; justify-content: center; color: var(--ink, #1C1C1E); }
+.share.share--ico svg { display: block; }
+.share.share--ico [data-copy]::after { content: "Ссылка скопирована"; position: absolute; left: 0; bottom: calc(100% + 8px); font-family: Montserrat, sans-serif; font-weight: 500; white-space: nowrap; background: #1C1C1E; color: #fff; font-size: 12px; line-height: 1; padding: 7px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.share.share--ico [data-copy].is-ok::after { opacity: 1; }
+@media (max-width: 600px) { .share.share--ico button, .share.share--ico a { width: 44px; height: 44px; } }
