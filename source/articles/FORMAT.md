@@ -1,6 +1,6 @@
 # Формат исходника статьи (source/articles/<slug>.md)
 
-Что собрать до текста, какие блоки ставить и чеклист – `docs/kak-pisat-stati.md`. Термины – `source/slovar.md`.
+Как оформлять статью (блоки, разметка, чеклист) – `docs/oformlenie-statej.md`. Как ее писать – отдельный скилл Claude «asilohelp-article-writer». Термины – `source/slovar.md`.
 
 Из этих файлов скрипт `source/build_stati.py` собирает страницы `articles/<slug>.html` и список на `articles.html`.
 
