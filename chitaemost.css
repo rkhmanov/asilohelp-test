@@ -266,3 +266,12 @@
 .paper__img--tel picture { display: contents; }
 @media (max-width: 600px) { .paper__img--tel { height: auto; } .paper__img--tel img { height: auto; aspect-ratio: 780 / 640; } }
 .prose .nw { white-space: nowrap; }
+
+/* Саша 30.11.2026 вечером: основной текст статей плотнее – Montserrat 450 (вес между 400 и 500) и темнее #3A3B40;
+   спойлер как у Медузы – раскрытый текст того же размера, что основной, абзацы с отступом, линии 2 px */
+.art-pg .paper__lead, .art-pg .prose p, .art-pg .prose li, .art-pg .short p, .art-pg .prose details p, .termpop p { font-weight: 450; }
+.art-pg .prose p, .art-pg .prose li { color: #3A3B40; }
+.prose details.spoil { border-top-width: 2px; border-bottom-width: 2px; }
+.prose details.spoil .spoil__body p { font-size: 17px; line-height: 1.7; }
+.prose details.spoil .spoil__body > * + * { margin-top: 16px; }
+@media (max-width: 600px) { .prose details.spoil .spoil__body p { font-size: 16px; } }
