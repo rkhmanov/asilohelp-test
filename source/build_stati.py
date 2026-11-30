@@ -197,15 +197,10 @@ def card(a, pre, wide=False, extra=""):
 
 
 def sources_html(a):
-    src = a.get("source", "")
-    parts = []
-    for s in [x.strip() for x in src.split(";") if x.strip()]:
-        name, _, url = s.partition("|")
-        name, url = name.strip(), url.strip()
-        parts.append(f'<a href="{html.escape(url)}" target="_blank" rel="noopener">«{html.escape(name)}»</a>' if url.startswith("http") else f"«{html.escape(name)}»")
-    by = ", ".join(parts) if parts else "базы знаний asilohelp"
-    return (f'<p class="src">По материалам статей базы знаний {by}. Текст – общая информация, а не юридическая консультация: '
-            f'правила и сроки меняются, а решение по вашей истории зависит от деталей. Нашли неточность – напишите нам в '
+    # Источник статьи (поле source:) на сайт не выводим: базу знаний с сайта даем только через бота, без ссылок
+    # на Notion и без «По материалам статей базы знаний …» (Саша, 30.11.2026). Поле source: – только для себя.
+    return ('<p class="src">Текст – общая информация, а не юридическая консультация: '
+            'правила и сроки меняются, а решение по вашей истории зависит от деталей. Нашли неточность – напишите нам в '
             f'<a href="{BOT}site_articles_kb" target="_blank" rel="noopener">бот</a>.</p>')
 
 
