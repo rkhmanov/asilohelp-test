@@ -130,3 +130,139 @@
 }
 /* правая большая карточка («Как написать кейс…»): у колонки текста 360 px, «для международной» в 30 px не влезает (типограф склеивает предлог со словом) – 27 px, строки как в Figma, без наезда на фото */
 @media (min-width: 1101px) { .card--wide.card--right h3 { font-size: 27px; } }
+
+/* ══ Статьи в новом стиле (Figma 5225:5245 компьютер / 5229:5337 телефон, Саша 30.11.2026) ══
+   Основной текст – Montserrat, заголовки – Unbounded. Блоки размечаются в source/articles/*.md,
+   как – docs/kak-pisat-stati.md. Только для страниц статей (.art-pg). */
+.art-pg .paper__lead, .art-pg .prose p, .art-pg .prose li, .art-pg .short p, .art-pg .prose details p,
+.art-pg .prose td, .art-pg .prose th, .termpop p { font-family: 'Montserrat', system-ui, sans-serif; }
+.art-pg .prose p, .art-pg .prose li { font-size: 17px; line-height: 1.7; }
+.art-pg .paper__lead { font-size: 19px; line-height: 1.6; }
+.art-pg .short p { font-size: 16px; line-height: 1.65; }
+.art-pg .prose details p { font-size: 16px; }
+.art-pg .prose summary { font-size: 15px; }
+
+.live { display: inline-flex; align-items: center; gap: 8px; margin-left: 10px; padding: 5px 12px; border-radius: 999px; background: var(--pink); color: var(--accent); font-size: 13px; font-weight: 500; vertical-align: middle; }
+.live i { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); animation: livepulse 1.8s ease-in-out infinite; }
+@keyframes livepulse { 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .live i { animation: none; } }
+
+.prose .blk-label { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.prose .blk-label i { width: 22px; height: 22px; border-radius: 50%; background: var(--accent); color: #fff; display: inline-grid; place-items: center; font-style: normal; font-size: 12px; letter-spacing: 0; }
+
+/* термин с пунктиром и всплывающее пояснение */
+.prose .term { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline dotted var(--accent) 1.5px; text-underline-offset: 4px; }
+.prose .term[aria-expanded="true"], .prose .term:hover { color: var(--accent); }
+.termpop { position: absolute; z-index: 60; width: 340px; background: #fff; border-radius: 20px; padding: 20px 22px; box-shadow: 0 24px 60px -16px rgba(33,33,41,.35), 0 0 0 1px var(--line); }
+.termpop b { display: block; font-weight: 600; font-size: 16px; padding-right: 28px; color: var(--ink); }
+.termpop button { position: absolute; top: 12px; right: 12px; width: 32px; height: 32px; border: 0; border-radius: 50%; background: var(--tile); font-size: 18px; cursor: pointer; }
+.termpop p { margin-top: 8px; font-size: 15px; line-height: 1.6; color: #45464C; }
+.termpop--sheet { position: fixed; left: 8px; right: 8px; bottom: 8px; width: auto; padding: 26px 22px 28px; border-radius: 24px; }
+.termpop--sheet::before { content: ''; position: absolute; top: 8px; left: 50%; translate: -50% 0; width: 40px; height: 4px; border-radius: 4px; background: var(--line); }
+
+/* кто есть кто */
+.prose .kto { margin-top: 28px; }
+.kto__grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kto__i { background: var(--tile); border-radius: 18px; padding: 18px 20px; }
+.kto__i b { font-weight: 600; font-size: 18px; color: var(--ink); }
+.kto__i small { margin-left: 8px; font-size: 13px; color: var(--sub); }
+.prose .kto__i p { margin-top: 6px; font-size: 15px; line-height: 1.55; }
+.prose .kto__note { margin-top: 12px; font-size: 14px; color: var(--sub); }
+
+/* врезка «Важно знать» */
+.prose .vazhno { margin-top: 28px; background: #F7F0E2; border-radius: 20px; padding: 22px 28px 24px; }
+.prose .vazhno p { font-weight: 500; color: var(--ink); }
+.prose .vazhno p + p { margin-top: 10px; }
+
+/* спойлер «Узнать» */
+.prose details.spoil { margin-top: 24px; background: none; border-radius: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 20px 0; }
+.prose details.spoil summary { padding: 0; display: grid; gap: 14px; font-size: 17px; }
+.prose details.spoil summary::after { display: none; }
+.spoil summary b { font-weight: 600; color: var(--ink); }
+.spoil__btn { display: flex; justify-content: center; align-items: center; gap: 6px; background: var(--tile); border-radius: 12px; padding: 12px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--ink); transition: background .2s; }
+.spoil__btn:hover { background: #ECECF0; }
+.spoil__btn em { font-style: normal; } .spoil__btn em + em { display: none; }
+.spoil[open] .spoil__btn em:first-child { display: none; } .spoil[open] .spoil__btn em + em { display: inline; }
+.spoil__btn i { font-style: normal; transition: rotate .3s; } .spoil[open] .spoil__btn i { rotate: 180deg; }
+.prose details.spoil .spoil__body { padding: 16px 0 0; }
+.prose details.spoil .spoil__body p { font-size: 16px; }
+
+/* хронология */
+.prose ol.hrono { list-style: none; padding: 4px 0 0 0; gap: 0; margin-top: 22px; }
+.hrono .hr__i { position: relative; padding: 0 0 22px 34px; }
+.hrono .hr__i::before { content: ''; position: absolute; left: 5px; top: 8px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--accent); background: #fff; }
+.hrono .hr__i::after { content: ''; position: absolute; left: 10px; top: 22px; bottom: 2px; width: 2px; background: #E6C9CE; }
+.hrono .hr__i:last-child::after { display: none; }
+.hrono .hr__i.is-now::before { background: var(--accent); }
+.hrono b { display: block; font-weight: 600; font-size: 15px; color: var(--ink); }
+.hrono .is-now b { color: var(--accent); }
+.hr__now { font-weight: 600; color: var(--accent); }
+.prose .hrono p { margin-top: 4px; font-size: 15px; line-height: 1.55; }
+
+/* график */
+.prose .grafik { margin-top: 24px; border: 1px solid var(--line); border-radius: 20px; padding: 20px 24px; }
+.grafik figcaption { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 14px; }
+.grafik figcaption b { font-weight: 600; font-size: 15px; }
+.gr__leg { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
+.gr__leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 8px; }
+.gr__row { display: grid; grid-template-columns: 64px 1fr 76px; align-items: center; gap: 12px; padding: 7px 0; }
+.gr__n { font-weight: 600; font-size: 14px; }
+.gr__bars { display: grid; gap: 4px; }
+.gr__bars i { display: block; height: 12px; border-radius: 4px; }
+.gr__b1 { background: var(--accent); } .gr__b2 { background: #E3E3E8; }
+.gr__bars .gr__b2 { height: 6px; }
+.gr__v { font-weight: 600; font-size: 14px; white-space: nowrap; }
+.gr__d { margin-left: 6px; font-size: 12px; font-weight: 500; color: var(--sub); }
+.gr__d.is-up { color: var(--accent); }
+.prose .gr__src { margin-top: 10px; font-size: 13px; line-height: 1.5; color: var(--sub); }
+
+/* карточки и шаги */
+.krt { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 24px; }
+.krt__i { background: var(--tile); border-radius: 18px; padding: 20px 22px; }
+.krt__i b { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 16px; color: var(--ink); }
+.krt__i b i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--pink); color: var(--accent); display: grid; place-items: center; font-style: normal; font-size: 12px; }
+.prose .krt__i p { margin-top: 10px; font-size: 15px; line-height: 1.6; }
+.prose ol.shagi { list-style: none; padding: 0; gap: 0; counter-reset: sh; margin-top: 20px; }
+.shagi li { counter-increment: sh; position: relative; padding: 18px 0 18px 50px; border-top: 1px solid var(--line); }
+.shagi li:first-child { border-top: 0; }
+.shagi li::before { content: counter(sh); position: absolute; left: 0; top: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.shagi b { display: block; font-weight: 600; font-size: 17px; color: var(--ink); }
+.prose .shagi p { margin-top: 6px; font-size: 16px; line-height: 1.6; }
+
+/* читайте также */
+.prose a.also { margin-top: 28px; display: flex; align-items: center; gap: 20px; background: var(--tile); border-radius: 20px; padding: 14px 22px 14px 14px; text-decoration: none; color: var(--ink); transition: background .2s; }
+.prose a.also:hover { background: #ECECF0; color: var(--ink); }
+.also__img { flex: none; width: 168px; height: 104px; border-radius: 12px; overflow: hidden; }
+.also__img img { width: 100%; height: 100%; object-fit: cover; }
+.also__t { flex: 1; display: grid; gap: 6px; }
+.also__t small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.also__t b { font-weight: 600; font-size: 18px; line-height: 1.35; }
+.also__t span { font-size: 13px; color: var(--sub); }
+.also > i { font-style: normal; font-size: 22px; }
+
+/* вопрос в бота */
+.prose .botcta { margin-top: 40px; background: var(--graphite); color: #fff; border-radius: 24px; padding: 28px 30px; display: grid; gap: 10px; justify-items: start; }
+.botcta b { font-weight: 600; font-size: 20px; line-height: 1.3; letter-spacing: -.02em; }
+.prose .botcta p { color: #C9CAD2; font-size: 16px; }
+.prose .botcta a { margin-top: 8px; background: #fff; color: var(--ink); text-decoration: none; border-radius: 14px; padding: 14px 22px; font-weight: 600; font-size: 15px; }
+.prose .botcta a:hover { color: var(--accent); }
+
+@media (max-width: 600px) {
+  .art-pg .prose p, .art-pg .prose li { font-size: 16px; }
+  .art-pg .paper__lead { font-size: 17px; }
+  .live { margin: 10px 0 0; display: flex; width: max-content; }
+  .kto__grid, .krt { grid-template-columns: 1fr; gap: 10px; }
+  .prose .vazhno { padding: 20px 20px 22px; }
+  .gr__row { grid-template-columns: 52px 1fr 70px; gap: 10px; }
+  .prose .grafik { padding: 18px 16px; }
+  .prose a.also { gap: 14px; padding: 12px 14px 12px 12px; }
+  .also__img { width: 92px; height: 72px; }
+  .also__t b { font-size: 15px; }
+  .also > i { display: none; }
+  .shagi li { padding-left: 44px; }
+  .prose .botcta { padding: 24px 20px; }
+  .prose .botcta a { width: 100%; text-align: center; }
+}
+.paper__img--tel picture { display: contents; }
+@media (max-width: 600px) { .paper__img--tel { height: auto; } .paper__img--tel img { height: auto; aspect-ratio: 780 / 640; } }
+.prose .nw { white-space: nowrap; }

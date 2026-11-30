@@ -10,11 +10,11 @@
 <link rel="icon" href="../img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="../img/apple-touch-icon.png">
 <link rel="preload" href="../fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../fonts/fonts.css?v=1">
+<link rel="stylesheet" href="../fonts/fonts.css?v=2">
 <link rel="stylesheet" href="../motion.css?v=18">
 <link rel="stylesheet" href="../site.css?v=50">
 <link rel="stylesheet" href="../pages.css?v=1">
-<link rel="stylesheet" href="../chitaemost.css?v=4">
+<link rel="stylesheet" href="../chitaemost.css?v=5">
 <link rel="stylesheet" href="../bloki.css?v=10">
 <script type="importmap">{"imports":{"react":"./../vendor/react/react.mjs","react/jsx-runtime":"./../vendor/react/react.mjs","react-dom/client":"./../vendor/react/react.mjs","glisse":"./../vendor/glisse/index.js"}}</script>
 <script type="module" src="../glass.js?v=16"></script>
@@ -95,7 +95,6 @@
 <p>В&nbsp;итоге у&nbsp;вас будет белый лист бумаги с&nbsp;присвоенным номером. Сам номер дается один раз и&nbsp;навсегда, а&nbsp;вот бумага с&nbsp;ним действует три месяца. Учитывайте это, если собираетесь использовать ее&nbsp;для&nbsp;какой-то процедуры.</p><h2 id="voprosy">Вопросы по&nbsp;теме</h2>
 <div class="faqs"><details><summary>Нужен&nbsp;ли NIE, чтобы подать запрос на&nbsp;международную защиту?</summary><div><p>Нет. Для&nbsp;подачи запроса NIE не&nbsp;обязателен, номер обычно присваивают в&nbsp;ходе процедуры. Получать его заранее имеет смысл только при&nbsp;другом основании.</p></div></details><details><summary>Сколько стоит NIE?</summary><div><p>В&nbsp;базе знаний указана пошлина 9,84 евро по&nbsp;форме 790&nbsp;код 012. Суммы меняются, точную вы&nbsp;увидите при&nbsp;заполнении квитанции.</p></div></details><details><summary>Можно&nbsp;ли получить NIE, если я&nbsp;нахожусь в&nbsp;Испании нелегально?</summary><div><p>Самому нет, нужно находиться в&nbsp;стране легально. Можно выдать доверенность человеку, который в&nbsp;Испании на&nbsp;законных основаниях, и&nbsp;он&nbsp;получит NIE за&nbsp;вас.</p></div></details><details><summary>Сколько действует NIE?</summary><div><p>Номер присваивается один раз и&nbsp;на&nbsp;всю жизнь. Бумага с&nbsp;номером действует три месяца.</p></div></details></div>
         </div>
-        <p class="src">Текст&nbsp;– общая информация, а&nbsp;не&nbsp;юридическая консультация: правила и&nbsp;сроки меняются, а&nbsp;решение по&nbsp;вашей истории зависит от&nbsp;деталей. Нашли неточность&nbsp;– напишите нам в&nbsp;<a href="https://t.me/ASILOhelperBot?start=site_articles_kb" target="_blank" rel="noopener">бот</a>.</p>
       </article>
       <aside class="aside">
         <nav class="toc" aria-label="На этой странице"><small>На&nbsp;этой странице</small><a href="#chto-takoe-nie-i-zachem-on-nuzhen">Что такое NIE и&nbsp;зачем он&nbsp;нужен</a><a href="#kak-poluchit-nie-v-ispanii">Как получить NIE в&nbsp;Испании</a><a href="#kak-poluchit-nie-v-konsulstve-v-rossii">Как получить NIE в&nbsp;консульстве в&nbsp;России</a><a href="#chto-vy-poluchite">Что вы&nbsp;получите</a><a href="#voprosy">Вопросы по&nbsp;теме</a><a class="up" href="#top">↑ К&nbsp;началу</a></nav>
@@ -166,6 +165,31 @@
     const msg = (b, t) => { const o = b.textContent; b.textContent = t; setTimeout(() => b.textContent = o, 1800); };
     document.querySelector('[data-copy]')?.addEventListener('click', e => navigator.clipboard?.writeText(location.href).then(() => msg(e.target, 'Ссылка скопирована')));
     const sh = document.querySelector('[data-share]');
+    // термины с пунктиром: по нажатию – пояснение из source/slovar.md (на телефоне – снизу экрана)
+    const defs = JSON.parse(document.getElementById('terms')?.textContent || '{}');
+    let pop = null, cur = null;
+    const close = () => { pop?.remove(); pop = null; cur?.setAttribute('aria-expanded', 'false'); cur = null; };
+    document.querySelectorAll('.term').forEach(t => {
+      t.setAttribute('aria-expanded', 'false');
+      t.addEventListener('click', e => {
+        e.stopPropagation();
+        if (cur === t) return close();
+        close();
+        const d = defs[t.dataset.term]; if (!d) return;
+        pop = document.createElement('div'); pop.className = 'termpop'; pop.setAttribute('role', 'dialog');
+        pop.innerHTML = '<b></b><button type="button" aria-label="Закрыть">×</button><p></p>';
+        pop.querySelector('b').textContent = d[0]; pop.querySelector('p').innerHTML = d[1];
+        pop.querySelector('button').addEventListener('click', close);
+        pop.addEventListener('click', e => e.stopPropagation());
+        document.body.appendChild(pop); cur = t; t.setAttribute('aria-expanded', 'true');
+        if (innerWidth > 600) {
+          const r = t.getBoundingClientRect(), w = pop.offsetWidth;
+          pop.style.left = Math.max(12, Math.min(r.left + scrollX, scrollX + innerWidth - w - 12)) + 'px';
+          pop.style.top = (r.bottom + scrollY + 10) + 'px';
+        } else pop.classList.add('termpop--sheet');
+      });
+    });
+    addEventListener('click', close); addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
     if (sh) { if (navigator.share) sh.addEventListener('click', () => navigator.share({ title: document.title, url: location.href }).catch(() => {})); else sh.remove(); }
   })();
 </script>
