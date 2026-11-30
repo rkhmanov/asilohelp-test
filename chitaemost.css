@@ -283,3 +283,11 @@
 .share.share--ico [data-copy]::after { content: "Ссылка скопирована"; position: absolute; left: 0; bottom: calc(100% + 8px); font-family: Montserrat, sans-serif; font-weight: 500; white-space: nowrap; background: #1C1C1E; color: #fff; font-size: 12px; line-height: 1; padding: 7px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: opacity .2s; }
 .share.share--ico [data-copy].is-ok::after { opacity: 1; }
 @media (max-width: 600px) { .share.share--ico button, .share.share--ico a { width: 44px; height: 44px; } }
+
+/* Саша 30.11.2026: в новостях реальные фото с подписью, как у Медузы – что на фото, ниже автор / источник и лицензия (поле foto: в шапке статьи) */
+.paper__foto { display: block; margin: 12px 0 0; font-family: Montserrat, sans-serif; font-size: 14px; line-height: 1.45; color: #3A3B40; font-weight: 450; }
+.paper__foto small { display: block; margin-top: 2px; font-size: 12px; color: #8A8B90; font-weight: 400; }
+.paper__foto a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+@media (max-width: 600px) { .paper__foto { font-size: 13px; } }
+.paper__foto { padding: 0 var(--foto-pad, 52px); }
+@media (max-width: 600px) { .paper__foto { --foto-pad: 20px; } }

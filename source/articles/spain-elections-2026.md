@@ -3,7 +3,8 @@ title: Правый поворот в Испании: что нужно знат
 short: Правый поворот в Испании
 cat: Законы и политика
 img: stati/pravyj-povorot-foto.webp
-pos: 50% 62%
+pos: 50% 45%
+foto: Здание Конгресса депутатов в Мадриде | FDV / Wikimedia Commons | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Congreso-Diputados-18042021.jpg
 lead: PP выиграла всеобщие выборы 29 ноября и вместе с Vox и UPN получила большинство в Конгрессе. Для тех, кто просит убежища в Испании, пока не изменилось ничего: заявки рассматривают по тем же правилам, что и неделю назад.
 novost: da
 obnovleno: 30.11.2026
