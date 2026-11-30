@@ -291,3 +291,9 @@
 @media (max-width: 600px) { .paper__foto { font-size: 13px; } }
 .paper__foto { padding: 0 var(--foto-pad, 52px); }
 @media (max-width: 600px) { .paper__foto { --foto-pad: 20px; } }
+
+/* Обложка статьи на самом верху карточки статьи, над рубрикой и заголовком (Саша, 30.11.2026) */
+.paper--cover-top .paper__img { border-radius: 0; }
+.paper--cover-top .paper__foto { margin-top: 12px; }
+.paper--cover-top .paper__head { padding-top: 28px; }
+@media (max-width: 600px) { .paper--cover-top .paper__head { padding-top: 20px; } }
