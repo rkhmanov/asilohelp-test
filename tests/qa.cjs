@@ -10,7 +10,8 @@
 //   • FAQ (faq.html, главная, страницы услуг) совпадает с единым источником source/voprosy.py (Саша, 27.11.2026);
 //   • висячих предлогов нет: source/tipograf.py --check (короткие слова, числа, тире привязаны &nbsp; – Саша, 27.11.2026);
 //   • «Оставить заявку» и «Заявка» в нижнем меню ведут в главное меню бота (цель start, Саша, 27.11.2026);
-//   • кнопки «Оставить заявку», «Оценить шансы», «Записаться» ведут в бота, а не на форму #apply (Саша, 24.11.2026; архивные и пробные страницы не в счет).
+//   • кнопки «Оставить заявку», «Оценить шансы», «Записаться» ведут в бота, а не на форму #apply (Саша, 24.11.2026; архивные и пробные страницы не в счет);
+//   • нигде (страницы, их скрипты, *.js сайта, исходники статей) нет ссылок на Notion – базу знаний с сайта даем только через бота (Саша, 30.11.2026).
 // В браузере (Chromium из Playwright) на ширине 360, 390, 768 и 1440:
 //   • нет ошибок JavaScript и битых локальных файлов;
 //   • нет горизонтальной прокрутки;
@@ -68,6 +69,21 @@ function checkTag(file, url) {
   if (goals.length > 1) err(file, `в метке ${tag} несколько слов-целей (${goals.join(', ')}) – бот возьмёт первое`);
 }
 
+const NOTION = /[a-z0-9.-]*notion\.(?:so|site|com)[^\s"'<>)]*/gi;
+// Скрипты сайта и исходники статей: ссылку на Notion оттуда легко занести на страницу (Саша, 30.11.2026)
+function checkNotionFiles() {
+  const files = [];
+  (function walkAll(dir) {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const rel = path.relative(ROOT, path.join(dir, e.name));
+      if (e.isDirectory()) { if (!['.git', 'node_modules', 'tests', 'vendor'].includes(e.name)) walkAll(path.join(dir, e.name)); }
+      else if (/\.(js|mjs|css|xml|txt|json)$/.test(e.name) || /^source\/articles\/.+\.md$/.test(rel)) files.push(rel);
+    }
+  })(ROOT);
+  for (const f of files)
+    for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(NOTION)) err(f, `ссылка на Notion: ${m[0]} – базу знаний даем только через бота`);
+}
+
 function checkStatic(file) {
   const html = read(file);
   if (!/<meta\s+name="robots"\s+content="noindex/i.test(html)) err(file, 'нет <meta name="robots" content="noindex, nofollow">');
@@ -87,6 +103,8 @@ function checkStatic(file) {
   if (!/arhiv|animacii|glavnaya-ruki|hero-sticker/.test(file))
     for (const m of body.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>((?:(?!<\/a>)[\s\S])*?)<\/a>/g))
       if (/заявк/i.test(m[2].replace(/<[^>]+>/g, '')) && BOT.test(m[1]) && !/_start$/.test(m[1])) err(file, `«${m[2].replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim().slice(0, 30)}» ведет не в главное меню бота (нужна цель start): ${m[1]}`);
+  // с сайта на базу знаний – только через бота, никаких ссылок на Notion (Саша, 30.11.2026); вместе со <script>, без исключений
+  for (const m of html.matchAll(NOTION)) err(file, `ссылка на Notion: ${m[0]} – базу знаний даем только через бота (t.me/ASILOhelperBot?start=site_<место>_kb)`);
   // цены сопровождения на сайте не публикуем (Саша, 24.11 и 26.11.2026); скрытая страница support.html пока исключение
   if (!/arhiv|animacii|support\.html/.test(file))
     for (const m of body.matchAll(/\b(990|1190|1690|1790|1990)(?:&nbsp;|\s)?(?:€|евро)/g)) err(file, `цена сопровождения на странице: ${m[0]}`);
@@ -321,6 +339,7 @@ async function checkInteractions(browser, base) {
     if (!/_start$/.test(m[1])) err('glass.js', `«Заявка» в нижнем меню ведет не в главное меню бота: ${m[1]}`);
   if (!pages.length) { console.error('Нет страниц для проверки'); process.exit(1); }
   pages.forEach(checkStatic);
+  if (!ONLY) checkNotionFiles();
   if (!ONLY) {
     try { require('child_process').execFileSync('python3', ['-B', path.join(ROOT, 'source/voprosy.py'), '--check'], { stdio: 'pipe' }); }
     catch (e) { err('source/voprosy.py', String(e.stderr || e.message).trim()); }
