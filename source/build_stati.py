@@ -34,7 +34,50 @@ MUST = ["airport-application", "lgbt-evidence", "interview"]  # «Стоит п�
 
 # ── общие куски ──────────────────────────────────────────────────────────────
 
-def head(title, desc, pre, page):
+TEST_URL = "https://rkhmanov.github.io/asilohelp-test/"
+
+
+def og_tags(og):
+    """Превью ссылки (Telegram, WhatsApp, соцсети): заголовок без хвоста « – asilohelp», горизонтальная обложка 1200x630.
+    На бою perenos.py заменяет адреса на https://asilohelp.com."""
+    if not og:
+        return ""
+    t = html.escape(og["title"]); d = html.escape(og["desc"]); img = TEST_URL + og["img"]
+    return (f'\n<meta property="og:type" content="article">\n<meta property="og:site_name" content="asilohelp">'
+            f'\n<meta property="og:locale" content="ru_RU">\n<meta property="og:url" content="{TEST_URL}{og["url"]}">'
+            f'\n<meta property="og:title" content="{t}">\n<meta property="og:description" content="{d}">'
+            f'\n<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">'
+            f'\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{html.escape(og.get("alt", ""))}">'
+            f'\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{t}">'
+            f'\n<meta name="twitter:description" content="{d}">\n<meta name="twitter:image" content="{img}">')
+
+
+def og_image(a):
+    """img/og/<slug>.jpg – обложка статьи 1200x630 (JPEG: Telegram и WhatsApp читают его надежнее webp).
+    Кадр по вертикали – из pos (как на сайте). Пересобирается, только если обложка новее."""
+    rel = f"img/og/{a['slug']}.jpg"
+    src, dst = ROOT / "img" / a["img"], ROOT / rel
+    if not src.exists():
+        return None
+    if dst.exists() and dst.stat().st_mtime >= src.stat().st_mtime and dst.stat().st_mtime >= (ROOT / "source/articles" / f"{a['slug']}.md").stat().st_mtime:
+        return rel
+    try:
+        from PIL import Image
+    except ImportError:
+        return rel if dst.exists() else None
+    im = Image.open(src).convert("RGB")
+    W, H = 1200, 630
+    k = max(W / im.width, H / im.height)
+    im = im.resize((round(im.width * k), round(im.height * k)), Image.LANCZOS)
+    m = re.match(r"\s*([\d.]+)%\s+([\d.]+)%", a.get("pos") or "")
+    fx, fy = (float(m.group(1)) / 100, float(m.group(2)) / 100) if m else (0.5, 0.5)
+    x, y = round((im.width - W) * fx), round((im.height - H) * fy)
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    im.crop((x, y, x + W, y + H)).save(dst, "JPEG", quality=85, optimize=True, progressive=True)
+    return rel
+
+
+def head(title, desc, pre, page, og=None):
     return f"""<!doctype html>
 <html lang="ru" data-theme="light" data-home="{pre}" data-page="{page}">
 <head>
@@ -42,7 +85,7 @@ def head(title, desc, pre, page):
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <title>{html.escape(title)} – asilohelp (тестовая версия)</title>
-<meta name="description" content="{html.escape(desc)}">
+<meta name="description" content="{html.escape(desc)}">{og_tags(og)}
 <link rel="icon" href="{pre}img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{pre}img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">
@@ -443,7 +486,10 @@ def article_page(a, arts):
     jsonld = terms_js + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' + (
         f'\n<script type="application/ld+json">{json.dumps(ld_faq, ensure_ascii=False)}</script>' if ld_faq else "")
     # seo_title / seo_desc – короче для выдачи Google (title ≤ 60, description ≤ 160); H1 и разметка остаются полными
-    return head(a.get("seo_title") or a["title"], a.get("seo_desc") or a["lead"], pre, "news") + f"""
+    og_img = og_image(a)
+    og = {"title": a.get("seo_title") or a["title"], "desc": a.get("seo_desc") or a["lead"], "img": og_img,
+          "url": f"articles/{a['slug']}.html", "alt": (foto_parts(a) or [""])[0]} if og_img else None
+    return head(a.get("seo_title") or a["title"], a.get("seo_desc") or a["lead"], pre, "news", og) + f"""
 <div class="progress" aria-hidden="true"></div>
 <main id="top" class="art-pg">
   <div class="wrap">
