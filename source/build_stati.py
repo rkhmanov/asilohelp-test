@@ -442,7 +442,8 @@ def article_page(a, arts):
     terms_js = (f'<script type="application/json" id="terms">{json.dumps(defs, ensure_ascii=False)}</script>' if defs else "")
     jsonld = terms_js + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' + (
         f'\n<script type="application/ld+json">{json.dumps(ld_faq, ensure_ascii=False)}</script>' if ld_faq else "")
-    return head(a["title"], a["lead"], pre, "news") + f"""
+    # seo_title / seo_desc – короче для выдачи Google (title ≤ 60, description ≤ 160); H1 и разметка остаются полными
+    return head(a.get("seo_title") or a["title"], a.get("seo_desc") or a["lead"], pre, "news") + f"""
 <div class="progress" aria-hidden="true"></div>
 <main id="top" class="art-pg">
   <div class="wrap">
