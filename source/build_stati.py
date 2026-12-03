@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=13">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=14">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -337,9 +337,32 @@ def blk_kommentarij(arg, body, ctx):
             + (f'<h3>{html.escape(arg)}</h3>' if arg else "") + f'{markdown.markdown(body.strip())}</aside>')
 
 
+# ── плашка услуги посреди статьи (Саша 03.12.2026): где текст касается того, с чем мы помогаем, – говорим об этом и ведем в бота ──
+# :::usluga Заголовок
+# Текст абзацами, без цен кейса и сопровождения.
+# -> Текст кнопки | цель из DEST бота (interview, chances, kb, consult…)
+# :::
+DEST = {"kb", "chances", "consult", "cons", "questions", "general", "case", "casenew", "caseconsult", "interview", "sopr", "caseinfo", "soprinfo", "home", "start", "menu"}
+
+
+def blk_usluga(arg, body, ctx):
+    text, btns = [], []
+    for l in body.strip().splitlines():
+        if l.startswith("->"):
+            label, goal = cells(l[2:], 2)
+            if goal not in DEST:
+                sys.exit(f"{ctx['a']['slug']}.md: у кнопки «{label}» цель «{goal}», в боте такой нет (см. DEST в build_stati.py)")
+            cls = "usl__btn" + ("" if btns else " usl__btn--main")
+            btns.append(f'<a class="{cls}" href="{BOT}site_{ctx["place"]}_{goal}" target="_blank" rel="noopener">{html.escape(label)} <span aria-hidden="true">↗</span></a>')
+        else:
+            text.append(l)
+    return (f'<aside class="usl"><small class="usl__lbl">Мы поможем</small>' + (f'<h3>{html.escape(arg)}</h3>' if arg else "")
+            + f'{markdown.markdown(chr(10).join(text).strip())}<div class="usl__btns">{"".join(btns)}</div></aside>')
+
+
 BLOCKS = {"kto": blk_kto, "vazhno": blk_vazhno, "spoiler": blk_spoiler, "hronologiya": blk_hronologiya, "grafik": blk_grafik,
           "kartochki": blk_kartochki, "shagi": blk_shagi, "chitaite": blk_chitaite, "bot": blk_bot,
-          "qa": blk_qa, "citata": blk_citata, "kommentarij": blk_kommentarij}
+          "qa": blk_qa, "citata": blk_citata, "kommentarij": blk_kommentarij, "usluga": blk_usluga}
 
 
 def render_body(a, pre, arts=()):
