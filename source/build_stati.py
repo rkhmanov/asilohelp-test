@@ -90,9 +90,10 @@ def head(title, desc, pre, page, og=None):
 <link rel="icon" href="{pre}img/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">
 <link rel="preload" href="{pre}fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{pre}fonts/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pre}fonts/fonts.css?v=2">
 <link rel="stylesheet" href="{pre}motion.css?v=18">
-<link rel="stylesheet" href="{pre}site.css?v=50">
+<link rel="stylesheet" href="{pre}site.css?v=51">
 <link rel="stylesheet" href="{pre}pages.css?v={V}">{CHIT.format(pre=pre) if page in ("news", "faq") else ""}
 <link rel="stylesheet" href="{pre}bloki.css?v=10">
 <script type="importmap">{{"imports":{{"react":"./{pre}vendor/react/react.mjs","react/jsx-runtime":"./{pre}vendor/react/react.mjs","react-dom/client":"./{pre}vendor/react/react.mjs","glisse":"./{pre}vendor/glisse/index.js"}}}}</script>
