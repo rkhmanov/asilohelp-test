@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=12">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=13">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -309,8 +309,37 @@ def blk_bot(arg, body, ctx):
     return ""  # плашка встает в самый конец статьи, после «Вопросов по теме» (как в Figma)
 
 
+# ── блоки статьи-интервью (по образцу meduza.io, Саша 03.12.2026): вопрос-ответ, вынесенная цитата, комментарий команды ──
+
+def blk_qa(arg, body, ctx):
+    """Строка «? Вопрос» – вопрос редакции, все до следующего «?» – ответ героя (абзацы markdown)."""
+    out, q, ans = [], None, []
+    def flush():
+        if q is not None:
+            out.append(f'<p class="qa__q">{md_inline(q)}</p><div class="qa__a">{markdown.markdown(chr(10).join(ans).strip())}</div>')
+    for l in body.strip().splitlines():
+        if l.startswith("? "):
+            flush()
+            q, ans = l[2:].strip(), []
+        else:
+            ans.append(l)
+    flush()
+    return f'<div class="qa">{"".join(out)}</div>'
+
+
+def blk_citata(arg, body, ctx):
+    return (f'<figure class="citata"><blockquote><p>{md_inline(body)}</p></blockquote>'
+            + (f'<figcaption>{html.escape(arg)}</figcaption>' if arg else "") + "</figure>")
+
+
+def blk_kommentarij(arg, body, ctx):
+    return (f'<aside class="komm"><small class="komm__lbl">Комментарий команды asilohelp</small>'
+            + (f'<h3>{html.escape(arg)}</h3>' if arg else "") + f'{markdown.markdown(body.strip())}</aside>')
+
+
 BLOCKS = {"kto": blk_kto, "vazhno": blk_vazhno, "spoiler": blk_spoiler, "hronologiya": blk_hronologiya, "grafik": blk_grafik,
-          "kartochki": blk_kartochki, "shagi": blk_shagi, "chitaite": blk_chitaite, "bot": blk_bot}
+          "kartochki": blk_kartochki, "shagi": blk_shagi, "chitaite": blk_chitaite, "bot": blk_bot,
+          "qa": blk_qa, "citata": blk_citata, "kommentarij": blk_kommentarij}
 
 
 def render_body(a, pre, arts=()):

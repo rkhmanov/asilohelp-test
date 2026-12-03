@@ -323,3 +323,26 @@
 .art-pg .short li { font-size: 15px; line-height: 1.6; color: #5A1522; }
 .art-pg .short li::marker { color: var(--accent); }
 @media (max-width: 600px) { .paper--cover-top .prose { padding-top: 20px; } .short ul { padding-left: 18px; } }
+
+/* статья-интервью (Саша 03.12.2026, по образцу meduza.io): вопрос-ответ, вынесенная цитата, комментарий команды */
+.prose .qa { margin-top: 8px; }
+.art-pg .prose p.qa__q { margin-top: 32px; font-weight: 700; font-size: 18px; line-height: 1.45; color: var(--ink); }
+.prose .qa__q::before { content: ''; display: block; width: 28px; height: 3px; border-radius: 2px; background: var(--accent); margin-bottom: 12px; }
+.prose .qa__a { margin-top: 10px; }
+.prose .qa__a p + p { margin-top: 14px; }
+.prose .citata { margin: 40px 0 36px; padding: 0 0 0 30px; border-left: 3px solid var(--accent); position: relative; }
+.prose .citata blockquote { margin: 0; padding: 0; border: 0; background: none; }
+.prose .citata blockquote p { font-family: 'Unbounded', sans-serif; font-weight: 500; font-size: 24px; line-height: 1.38; color: var(--ink); }
+.prose .citata blockquote p::before { content: '«'; } .prose .citata blockquote p::after { content: '»'; }
+.prose .citata figcaption { margin-top: 12px; font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.prose .komm { margin-top: 30px; background: var(--pink); border-radius: 20px; padding: 22px 28px 24px; }
+.prose .komm .komm__lbl { display: block; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
+.prose .komm h3 { margin: 8px 0 10px; font-size: 18px; line-height: 1.35; color: var(--ink); }
+.art-pg .prose .komm p { font-size: 16px; }
+.prose .komm p + p { margin-top: 10px; }
+@media (max-width: 600px) {
+  .art-pg .prose p.qa__q { font-size: 17px; }
+  .prose .citata { padding-left: 18px; margin: 32px 0 28px; }
+  .prose .citata blockquote p { font-size: 19px; }
+  .prose .komm { padding: 20px 20px 22px; }
+}
