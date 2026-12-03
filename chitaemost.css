@@ -362,3 +362,28 @@
   .prose .usl h3 { font-size: 18px; }
   .prose .usl a.usl__btn { width: 100%; justify-content: center; }
 }
+
+/* «Оцените шансы на успех» в статье – блок с главной (Саша 03.12.2026), в узкой колонке: фото с чипами сверху, текст ниже */
+.prose .dark--art { display: block; min-height: 0; margin-top: 36px; border-radius: 48px 16px 16px 16px; }
+.prose .dark--art .dark__art { height: 270px; overflow: hidden; transform: none; }
+.prose .dark--art .dark__photo { left: 50%; top: 30px; width: 190px; height: 214px; margin-left: -95px; }
+.prose .dark--art .chip--1 { left: auto; right: 13%; top: 40px; } .prose .dark--art .chip--2 { left: 10%; top: 118px; } .prose .dark--art .chip--3 { left: auto; right: 15%; top: 200px; }
+.prose .dark--art .dark__text { padding: 6px 36px 0; }
+.prose .dark--art h3 { margin: 14px 0 0; color: #fff; font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 30px; line-height: 1.12; letter-spacing: -.04em; }
+.art-pg .prose .dark--art .dark__text > p { margin-top: 14px; font-size: 16px; line-height: 1.55; color: #C3C5CE; }
+.prose .dark--art .facts span { font-size: 15px; }
+.prose .dark--art .dark__bottom { max-width: none; }
+.prose .dark--art a.btn { text-decoration: none; color: var(--ink); }
+@media (max-width: 600px) {
+  .prose .dark--art { border-radius: 36px 14px 14px 14px; }
+  .prose .dark--art .dark__art { height: 250px; }
+  .prose .dark--art .dark__photo { width: 170px; height: 196px; margin-left: -85px; top: 26px; }
+  .prose .dark--art .chip--1 { right: 14px; top: 22px; } .prose .dark--art .chip--2 { left: 10px; top: 104px; } .prose .dark--art .chip--3 { right: 18px; top: 186px; }
+  .prose .dark--art .dark__text { padding: 4px 20px 0; }
+  .prose .dark--art h3 { font-size: 24px; }
+  .prose .dark--art .dark__bottom { flex-wrap: wrap; height: auto; padding: 16px 0 22px; gap: 16px; }
+  .prose .dark--art .price s { font-size: 40px; }
+}
+.prose .dark--art .facts small, .prose .dark--art .price small { text-transform: uppercase; letter-spacing: .1em; font-size: 11px; }
+.prose .dark--art .pill-dark { font-size: 13px; padding: 7px 14px; }
+.prose .dark--art .dark__bottom { height: auto; padding: 18px 0 30px; margin-top: 16px; }
