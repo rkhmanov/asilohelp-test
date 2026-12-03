@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=14">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=15">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -360,9 +360,27 @@ def blk_usluga(arg, body, ctx):
             + f'{markdown.markdown(chr(10).join(text).strip())}<div class="usl__btns">{"".join(btns)}</div></aside>')
 
 
+# ── «Оцените шансы на успех» – тот же блок, что на главной (Саша 03.12.2026): все упоминания оценки шансов в статьях – только им ──
+def blk_shansy(arg, body, ctx):
+    pre = ctx["pre"]
+    chip = f'<img src="{pre}img/chip-icon.svg" alt="" width="34" height="34">'
+    return (f'<div class="dark dark--art">'
+            f'<div class="dark__art" aria-hidden="true"><img class="dark__photo" src="{pre}img/shans/3.jpg" alt="" loading="lazy">'
+            f'<span class="chip chip--1 m-float" style="--rot:-4deg;--dur:7s;--lift:-8px">{chip}Кейс</span>'
+            f'<span class="chip chip--2 m-float" style="--rot:5deg;--dur:8s;--delay:-3s;--lift:-10px">{chip}Интервью</span>'
+            f'<span class="chip chip--3 m-float" style="--rot:-3deg;--dur:9s;--delay:-5s;--lift:-7px">{chip}Документы</span></div>'
+            f'<div class="dark__text"><span class="pill-dark">первый шаг</span>'
+            f'<h3>{html.escape(arg or "Оцените шансы на успех")}</h3>'
+            f'<p>{md_inline(body) if body.strip() else "Расскажете о ситуации, а мы скажем, подходит ли вам защита и с чего начать. Быть активистом или журналистом не нужно."}</p>'
+            f'<div class="facts"><div><small>Формат</small><span>онлайн-созвон</span></div><div><small>Язык</small><span>русский</span></div><div><small>Когда</small><span>пн–пт</span></div></div>'
+            f'<div class="dark__bottom"><div class="price"><small>Стоимость</small><span class="price__row"><s>39€</s><em>бесплатно</em></span></div>'
+            f'<a class="btn btn--white m-btn" href="{BOT}site_{ctx["place"]}_chances" target="_blank" rel="noopener">Записаться <img class="m-arrow" src="{pre}img/arrow-diag40.svg" alt="" width="40" height="40"></a>'
+            f'</div></div></div>')
+
+
 BLOCKS = {"kto": blk_kto, "vazhno": blk_vazhno, "spoiler": blk_spoiler, "hronologiya": blk_hronologiya, "grafik": blk_grafik,
           "kartochki": blk_kartochki, "shagi": blk_shagi, "chitaite": blk_chitaite, "bot": blk_bot,
-          "qa": blk_qa, "citata": blk_citata, "kommentarij": blk_kommentarij, "usluga": blk_usluga}
+          "qa": blk_qa, "citata": blk_citata, "kommentarij": blk_kommentarij, "usluga": blk_usluga, "shansy": blk_shansy}
 
 
 def render_body(a, pre, arts=()):
