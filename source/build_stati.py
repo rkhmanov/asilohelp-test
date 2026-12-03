@@ -93,7 +93,7 @@ def head(title, desc, pre, page, og=None):
 <link rel="preload" href="{pre}fonts/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{pre}fonts/fonts.css?v=2">
 <link rel="stylesheet" href="{pre}motion.css?v=18">
-<link rel="stylesheet" href="{pre}site.css?v=51">
+<link rel="stylesheet" href="{pre}site.css?v=52">
 <link rel="stylesheet" href="{pre}pages.css?v={V}">{CHIT.format(pre=pre) if page in ("news", "faq") else ""}
 <link rel="stylesheet" href="{pre}bloki.css?v=10">
 <script type="importmap">{{"imports":{{"react":"./{pre}vendor/react/react.mjs","react/jsx-runtime":"./{pre}vendor/react/react.mjs","react-dom/client":"./{pre}vendor/react/react.mjs","glisse":"./{pre}vendor/glisse/index.js"}}}}</script>
