@@ -565,7 +565,7 @@ def list_page(arts):
                    for i, a in enumerate(items))
     filters = '<button type="button" data-cat="all" aria-pressed="true">Все</button>' + "".join(
         f'<button type="button" data-cat="{html.escape(c)}" aria-pressed="false">{html.escape(c)}</button>' for c in cats)
-    return head("Статьи и гайды", "Гайды о международной защите в Испании для ЛГБТ-людей: кейс, доказательства, подача, интервью, документы и жизнь после.", pre, "news") + f"""
+    return head("Статьи об убежище в Испании для ЛГБТ", "Гайды об убежище и международной защите в Испании для ЛГБТ-людей: кейс, доказательства, подача, интервью, документы и жизнь после.", pre, "news") + f"""
 <main id="top" class="pg">
   <div class="wrap">
     <div class="pg-head" data-reveal>
