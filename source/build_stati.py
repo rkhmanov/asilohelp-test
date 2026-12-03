@@ -758,6 +758,10 @@ def main():
     (ROOT / "articles.html").write_text(typo(list_page(arts).replace("start=site_statya_", "start=site_stati_")), encoding="utf-8")  # метка кнопок: site_stati_…
     if (ROOT / "source" / "o-nas.body.html").exists():
         (ROOT / "about.html").write_text(typo(about_page().replace("start=site_statya_", "start=site_onas_")), encoding="utf-8")  # метка кнопок: site_onas_…
+    # витрина блоков для команды (Саша 03.12.2026): docs/makety-blokov.html, на сайт не переносится (perenos.py пропускает docs/)
+    mk = ROOT / "source" / "makety-blokov.md"
+    if mk.exists():
+        (ROOT / "docs" / "makety-blokov.html").write_text(typo(article_page(dict(parse(mk), slug=arts[0]["slug"]), arts)), encoding="utf-8")  # slug чужой – только чтобы собрать блок заявки; метки кнопок – site_artmakety_…
     (ROOT / "404.html").write_text(typo(page_404()), encoding="utf-8")  # страница 404 (метки site_404_…)
     print(f"статей: {len(arts)} → articles/, articles.html" + (", about.html" if (ROOT / 'about.html').exists() else ""))
 
