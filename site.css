@@ -1186,3 +1186,23 @@ html { --lg-glass: rgb(255 255 255 / .5); --lg-edge: rgb(255 255 255 / .55); --l
 p, li, blockquote { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 450; }
 .help__more, .kb__ver, .fl p { font-family: 'Unbounded', system-ui, sans-serif; }
 .kb__ver, .fl p { font-weight: 400; }
+
+/* ══ Мелкий текст крупнее и темнее (Саша 03.12.2026, после перехода на Montserrat) ══
+   Montserrat при том же кегле заметно мельче Unbounded, поэтому наборный текст не меньше 14 px на компьютере
+   и 13 px на телефоне, как на «Частых вопросах» и в статьях (chitaemost.css); серый подписей темнее: #777880 → #6B6C74. */
+:root { --sub: #6B6C74; }
+.foot__about p + p { color: var(--sub); }
+@media (min-width: 601px) {
+  .tiles3 .tile > p, .faq .q p, .help .flip-hint, .person ul li,
+  .b--crew .crew__roles li, .b--crew .crew__roles b, .b--crew.b > .crew__anon,
+  .foot .foot__about p, .foot .foot__about p + p, .apply .apply__box .apply__note { font-size: 14px; }
+  .apply .apply__box .apply__note { line-height: 1.4; }
+  .b--crew .crew__roles span { white-space: normal; }
+}
+@media (max-width: 600px) {
+  .b--crew .crew__roles li, .b--crew.b > .crew__anon,
+  .foot .foot__about p, .foot .foot__about p + p, .apply .apply__box .apply__note { font-size: 13px; }
+  .apply .apply__box .apply__note { line-height: 1.4; }
+}
+/* перенос в плитке «Нет преследования» подобран под ширину компьютера, на планшете он оставлял короткую первую строку */
+@media (max-width: 1100px) { .tile br.br-wide { display: none; } }
