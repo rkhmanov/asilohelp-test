@@ -1178,3 +1178,11 @@ html { --lg-glass: rgb(255 255 255 / .5); --lg-edge: rgb(255 255 255 / .55); --l
 @media (min-width: 601px) { .reel-wrap > .reel-nav { margin-top: 0; bottom: -42px; } }
 @media (min-width: 1101px) { .reel-wrap > .reel--tap { margin-top: -15px; } .reel-wrap > .reel-nav { bottom: -22px; } }
 @media (max-width: 600px) { .reel-wrap { margin-bottom: -36px; } }
+
+/* ══ Основной текст – Montserrat, как в статьях (Саша 03.12.2026) ══
+   Абзацы, списки, отзывы и ответы в вопросах набраны тем же шрифтом, что текст статей (Montserrat 450).
+   Unbounded остается, как и в статьях, у всего «оформительского»: заголовков, кнопок, меню, крошек, цифр и подписей
+   под ними, меток, чипов, дат, а также у текста-картинок (обложка базы знаний, схема «Внутри», карточка статуса). */
+p, li, blockquote { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 450; }
+.help__more, .kb__ver, .fl p { font-family: 'Unbounded', system-ui, sans-serif; }
+.kb__ver, .fl p { font-weight: 400; }
