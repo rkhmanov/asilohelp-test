@@ -95,10 +95,14 @@ function checkStatic(file) {
   if (!/arhiv|animacii|glavnaya-ruki|hero-sticker/.test(file))
     for (const m of body.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>([^<]*)/g))
       if (/(Оставить заявку|Оценить шансы|Записаться)/.test(m[2]) && !BOT.test(m[1])) err(file, `кнопка «${m[2].trim()}» ведет не в бота: ${m[1]}`);
-  // «Оценить шансы» ведет в главное меню бота, а не сразу в анкету (Саша, 27.11.2026): метка с целью start, например site_header_start
+  // «Оценить шансы» ведет сразу в оценку шансов, цель chances, и у каждой страницы своя метка (Саша, 04.12.2026;
+  // с 27.11 по 04.12 вела в главное меню бота): site_header_chances, site_<страница>_header_chances, site_art<slug>_hola_chances
   if (!/arhiv|animacii|hero-sticker/.test(file))
     for (const m of body.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>((?:(?!<\/a>)[\s\S])*?)<\/a>/g))
-      if (/Оценить шансы/.test(m[2]) && /_chances\b/.test(m[1])) err(file, `«Оценить шансы» ведет сразу в анкету, а не в главное меню бота: ${m[1]}`);
+      if (/Оценить(\s|&nbsp;|\u00a0)+шансы/.test(m[2]) && BOT.test(m[1])) {
+        if (!/_chances$/.test(m[1])) err(file, `«Оценить шансы» ведет не в оценку шансов (нужна цель chances): ${m[1]}`);
+        if (/start=site_statya_/.test(m[1])) err(file, `«Оценить шансы» с общей меткой статей – нужна метка этой страницы: ${m[1]}`);
+      }
   // «Оставить заявку» (и «Оставьте заявку…») – тоже в главное меню бота, цель start (Саша, 27.11.2026)
   if (!/arhiv|animacii|glavnaya-ruki|hero-sticker/.test(file))
     for (const m of body.matchAll(/<a\s[^>]*href="([^"]*)"[^>]*>((?:(?!<\/a>)[\s\S])*?)<\/a>/g))

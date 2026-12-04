@@ -113,7 +113,7 @@ def head(title, desc, pre, page, og=None):
     </nav>
     <div class="hdr__cta">
       <a class="hdr__bot m-btn" href="{BOT}site_header" target="_blank" rel="noopener">Telegram-бот</a>
-      <a class="hdr__main m-btn m-btn--accent" href="https://t.me/ASILOhelperBot?start=site_statya_header_start" target="_blank" rel="noopener">Оценить шансы</a>
+      <a class="hdr__main m-btn m-btn--accent" href="https://t.me/ASILOhelperBot?start=site_statya_header_chances" target="_blank" rel="noopener">Оценить шансы</a>
     </div>
   </div>
 </header>
@@ -138,7 +138,7 @@ def cta(pre, place):
         <p>Оценка шансов – бесплатно. Расскажите о ситуации, и мы честно скажем, подходит ли вам защита и с чего начать.</p>
         <div class="btns">
           <a class="btn btn--dark m-btn" href="https://t.me/ASILOhelperBot?start=site_statya_cta_start" target="_blank" rel="noopener">Оставить заявку <span class="dot-arr" aria-hidden="true">↗</span></a>
-          <a class="btn btn--glass m-btn" href="{BOT}site_{place}_start" target="_blank" rel="noopener">Оценить шансы в боте</a>
+          <a class="btn btn--glass m-btn" href="{BOT}site_{place}_cta_chances" target="_blank" rel="noopener">Оценить шансы в боте</a>
         </div>
       </div>
       <div class="cta__hola" aria-hidden="true">¿Hablamos?<span>¡Sí, vamos!</span></div>
@@ -560,7 +560,8 @@ def article_page(a, arts):
     og_img = og_image(a)
     og = {"title": a.get("seo_title") or a["title"], "desc": a.get("seo_desc") or a["lead"], "img": og_img,
           "url": f"articles/{a['slug']}.html", "alt": (foto_parts(a) or [""])[0]} if og_img else None
-    return head(a.get("seo_title") or a["title"], a.get("seo_desc") or a["lead"], pre, "news", og) + f"""
+    # «Оценить шансы» в шапке статьи – своя метка у каждой статьи, сразу в оценку шансов (Саша, 04.12.2026)
+    return head(a.get("seo_title") or a["title"], a.get("seo_desc") or a["lead"], pre, "news", og).replace("start=site_statya_header_", f"start=site_{place}_header_") + f"""
 <div class="progress" aria-hidden="true"></div>
 <main id="top" class="art-pg">
   <div class="wrap">
@@ -580,7 +581,7 @@ def article_page(a, arts):
       </article>
       <aside class="aside">
         <nav class="toc" aria-label="На этой странице"><small>На этой странице</small>{toc_html}<a class="up" href="#top">↑ К началу</a></nav>
-        <div class="hola"><b>¡Hola!</b><p>Хотите пройти путь с командой?</p><span>Оценка шансов – бесплатно, ответим в течение суток.</span><a href="{BOT}site_{place}_start" target="_blank" rel="noopener">Оценить шансы</a></div>
+        <div class="hola"><b>¡Hola!</b><p>Хотите пройти путь с командой?</p><span>Оценка шансов – бесплатно, ответим в течение суток.</span><a href="{BOT}site_{place}_hola_chances" target="_blank" rel="noopener">Оценить шансы</a></div>
       </aside>
     </div>
 
