@@ -301,6 +301,11 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
   .w-get__grid > *, .w-item > *, .w-team__grid > *, .w-step > * { min-width: 0; }
   .w-get { margin-top: 48px; padding: 64px 0 56px; } .w-get__grid { grid-template-columns: 1fr; margin-top: 36px; }
   .w-item { grid-template-columns: 96px 1fr; gap: 14px; padding: 10px; border-radius: 18px; align-items: start; } .w-item img { width: 96px; height: 96px; border-radius: 12px; } .w-item b { font-size: 16px; } .w-item p { font-size: 15px; margin-top: 6px; }
+  /* запас по ширине: стрелка ↗ и цифры в другом системном шрифте шире, ничего не должно распирать страницу */
+  .page--wow main { overflow-x: clip; }
+  .w-price__grid > * { min-width: 0; }
+  .w-pc .w-btn, .w-hero__row .w-btn { white-space: normal; text-align: center; height: auto; min-height: 52px; padding: 8px 18px; }
+  .w-bill__sum { flex-wrap: wrap; } .w-bill__sum b { white-space: normal; }
   .w-bill { position: static; padding: 22px 20px 24px; } .w-bill li { color: var(--ink); } .w-bill li i { opacity: 1; } .w-bill__sum b { font-size: 22px; }
   .w-price { padding: 64px 0 56px; } .w-price__grid { width: auto; grid-template-columns: 1fr; margin-top: 44px; gap: 10px; } .w-pc { padding: 24px 20px; border-radius: 22px; } .w-pc--main { order: -1; padding: 30px 20px 24px; } .w-pc--main .w-pc__p { font-size: 24px; } .w-pc__p { font-size: 30px; }
   .w-faq { padding: 64px 0 56px; } .w-chat { width: auto; margin-top: 36px; border-radius: 22px; } .w-chat .acc { padding: 18px 12px 20px; gap: 12px; }
