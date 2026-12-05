@@ -88,6 +88,7 @@ def head(title, desc, pre, page, og=None):
 <meta name="description" content="{html.escape(desc)}">{og_tags(og)}
 <link rel="icon" href="{pre}img/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="{pre}img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="icon" href="{pre}img/favicon-120.png" sizes="120x120" type="image/png">
 <link rel="apple-touch-icon" href="{pre}img/apple-touch-icon.png">
 <link rel="preload" href="{pre}fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="{pre}fonts/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>

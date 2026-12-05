@@ -1,5 +1,5 @@
 // Иконка сайта: радуга из логотипа (3 дуги) на белом круге.
-// Запуск: node source/favicon.cjs  → img/favicon.svg, img/favicon-32.png, img/apple-touch-icon.png
+// Запуск: node source/favicon.cjs  → img/favicon.svg, img/favicon-32.png, img/favicon-120.png (Яндекс просит 120x120), img/apple-touch-icon.png
 const fs = require('fs'), path = require('path');
 const { chromium } = require('playwright');
 const IMG = path.join(__dirname, '..', 'img');
@@ -23,12 +23,12 @@ const touch = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill=
 fs.writeFileSync(path.join(IMG, 'favicon.svg'), favicon);
 (async () => {
   const b = await chromium.launch();
-  for (const [svg, size, file, omitBackground] of [[favicon, 32, 'favicon-32.png', true], [touch, 180, 'apple-touch-icon.png', false]]) {
+  for (const [svg, size, file, omitBackground] of [[favicon, 32, 'favicon-32.png', true], [favicon, 120, 'favicon-120.png', true], [touch, 180, 'apple-touch-icon.png', false]]) {
     const p = await b.newPage({ viewport: { width: size, height: size } });
     await p.setContent(`<style>*{margin:0}svg{display:block;width:${size}px;height:${size}px}</style>${svg}`);
     await p.screenshot({ path: path.join(IMG, file), omitBackground });
     await p.close();
   }
   await b.close();
-  console.log('ok: img/favicon.svg, img/favicon-32.png, img/apple-touch-icon.png');
+  console.log('ok: img/favicon.svg, img/favicon-32.png, img/favicon-120.png (Яндекс просит 120x120), img/apple-touch-icon.png');
 })();
