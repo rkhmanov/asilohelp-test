@@ -220,7 +220,7 @@ async function checkBrowser() {
               if (!R(e).width || ![...e.childNodes].some(c => c.nodeType === 3 && c.nodeValue.trim())) continue;
               const cs = getComputedStyle(e);
               if (/(hidden|clip)/.test(cs.overflowX + cs.overflowY) && cs.textOverflow !== 'ellipsis' && !cs.webkitLineClamp?.match(/\d/) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) clash.push(`${box.className.split(' ')[0] || box.tagName}: текст «${txt(e)}» обрезан`);
-              if (R(e).right > R(box).right + 1 || R(e).left < R(box).left - 1) clash.push(`${box.className.split(' ')[0] || box.tagName}: «${txt(e)}» вылезает за блок`);
+              if (R(e).right > R(box).right + 1 || R(e).left < R(box).left - 1) clash.push(`${box.className.split(' ')[0] || box.tagName}: «${txt(e)}» вылезает за блок на ${Math.round(Math.max(R(e).right - R(box).right, R(box).left - R(e).left))}px (шрифт ${getComputedStyle(e).fontFamily.split(',')[0]}, ${document.fonts.status})`);
             }
           }
           const stuck = [...document.querySelectorAll('[data-reveal]:not(.is-shown)')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.className || e.tagName);
