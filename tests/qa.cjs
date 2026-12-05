@@ -16,6 +16,7 @@
 //   • нет ошибок JavaScript и битых локальных файлов;
 //   • нет горизонтальной прокрутки;
 //   • в тексте на странице (и в том, что дописал JS) нет короткого слова перед обычным пробелом – висячего предлога;
+//   • в блоках статей (график, карточки, хронология, шаги, плашки, таблицы) подписи не наезжают на полосы, текст не обрезан и не вылезает за блок (Саша, 05.12.2026);
 //   • после прокрутки все блоки с data-reveal показались (анимация появления не застряла);
 //   • главная: стекло подключилось, «Мы справимся» раскрывается, карточка услуги ведет в раздел бота, якоря не пишут # в адрес, ссылки index.html#help и т.п. с других страниц открывают главную на этом блоке, шапка прячется/возвращается, «Заявка» в нижнем меню ведет в бота.
 // --shots сохраняет скриншоты во tests/shots/ (папка в .gitignore).
@@ -203,12 +204,32 @@ async function checkBrowser() {
           const hangs = [];
           const tw = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: n => n.parentElement.closest('script, style, textarea, pre, code, svg, noscript, [data-sk], [data-notypo]') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT });
           while (tw.nextNode()) { const v = tw.currentNode.nodeValue; for (const re of [hang, num]) { re.lastIndex = 0; let m; while ((m = re.exec(v)) && hangs.length < 50) hangs.push('…' + v.slice(Math.max(0, m.index - 15), m.index + 25).replace(/\s+/g, ' ') + '…'); } }
+          // блоки статей (графики, карточки, хронология, шаги…): ничего не наезжает и не обрезано (Саша, 05.12.2026 – на телефоне полосы графика закрыли названия стран)
+          const clash = [];
+          const R = e => e.getBoundingClientRect();
+          const txt = e => (e.textContent || '').trim().slice(0, 25);
+          for (const row of document.querySelectorAll('.gr__row')) {
+            const n = row.querySelector('.gr__n'), b = row.querySelector('.gr__bars'), v = row.querySelector('.gr__v');
+            if (n && b && R(n).width && R(n).right > R(b).left + 1) clash.push(`график: подпись «${txt(n)}» наезжает на полосу`);
+            if (b && v && R(v).width && R(b).right > R(v).left + 1) clash.push(`график: полоса наезжает на число «${txt(v)}»`);
+            for (const e of [n, v]) if (e && e.scrollWidth > e.clientWidth + 1) clash.push(`график: «${txt(e)}» не влезает в колонку`);
+          }
+          for (const box of document.querySelectorAll('.grafik, .krt, .hrono, .shagi, .vazhno, .spoil, .shansy, .usl, .usluga, .facts, .faqs, .kto, .also, .botcta, table')) {
+            if (!R(box).width) continue;
+            for (const e of box.querySelectorAll('*')) {
+              if (!R(e).width || ![...e.childNodes].some(c => c.nodeType === 3 && c.nodeValue.trim())) continue;
+              const cs = getComputedStyle(e);
+              if (/(hidden|clip)/.test(cs.overflowX + cs.overflowY) && cs.textOverflow !== 'ellipsis' && !cs.webkitLineClamp?.match(/\d/) && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 2)) clash.push(`${box.className.split(' ')[0] || box.tagName}: текст «${txt(e)}» обрезан`);
+              if (R(e).right > R(box).right + 1 || R(e).left < R(box).left - 1) clash.push(`${box.className.split(' ')[0] || box.tagName}: «${txt(e)}» вылезает за блок на ${Math.round(Math.max(R(e).right - R(box).right, R(box).left - R(e).left))}px (шрифт ${getComputedStyle(e).fontFamily.split(',')[0]}, ${document.fonts.status})`);
+            }
+          }
           const stuck = [...document.querySelectorAll('[data-reveal]:not(.is-shown)')].filter(e => getComputedStyle(e).display !== 'none').map(e => e.className || e.tagName);
-          return { sw: document.documentElement.scrollWidth, W, wide: wide.slice(0, 5), stuck: stuck.slice(0, 5), stuckN: stuck.length, hangs };
+          return { sw: document.documentElement.scrollWidth, W, wide: wide.slice(0, 5), stuck: stuck.slice(0, 5), stuckN: stuck.length, hangs, clash: [...new Set(clash)] };
         });
         if (process.env.QA_DEBUG) console.log(where, JSON.stringify(r));
         if (r.sw > r.W + 1) err(where, `горизонтальная прокрутка ${r.sw - r.W}px: ${r.wide.join('; ')}`);
         if (r.hangs.length && !/arhiv|animacii/.test(file)) err(where, `висячие предлоги (${r.hangs.length}): ${r.hangs.slice(0, 3).join('; ')} – запустите python3 source/tipograf.py`);
+        if (r.clash.length && !/arhiv|animacii|makety/.test(file)) err(where, `блоки статьи наезжают или обрезаны (${r.clash.length}): ${r.clash.slice(0, 4).join('; ')}`);
         if (r.stuckN) err(where, `${r.stuckN} блок(ов) data-reveal не показались: ${r.stuck.join('; ')}`);
         if (SHOTS) await page.screenshot({ path: path.join(__dirname, 'shots', `${file.replace(/[\\/]/g, '_').replace(/\.html$/, '')}-${vp.name}.png`), fullPage: true });
         await page.close();

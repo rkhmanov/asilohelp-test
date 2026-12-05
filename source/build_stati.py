@@ -25,7 +25,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=16">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=17">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -291,7 +291,7 @@ def blk_kartochki(arg, body, ctx):
 
 
 def blk_shagi(arg, body, ctx):
-    st = "".join(f'<li><b>{html.escape(h)}</b><p>{md_inline(t)}</p></li>' for h, t in (cells(l, 2) for l in lines_of(body)))
+    st = "".join(f'<li><b>{md_inline(h)}</b><p>{md_inline(t)}</p></li>' for h, t in (cells(l, 2) for l in lines_of(body)))
     return f'<ol class="shagi">{st}</ol>'
 
 
