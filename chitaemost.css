@@ -240,7 +240,7 @@
 .prose a.also:hover { background: #ECECF0; color: var(--ink); }
 .also__img { flex: none; width: 168px; height: 104px; border-radius: 12px; overflow: hidden; }
 .also__img img { width: 100%; height: 100%; object-fit: cover; }
-.also__t { flex: 1; display: grid; gap: 6px; }
+.also__t { flex: 1; min-width: 0; overflow-wrap: break-word; hyphens: auto; display: grid; gap: 6px; }
 .also__t small { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 .also__t b { font-weight: 600; font-size: 18px; line-height: 1.35; }
 .also__t span { font-size: 13px; color: var(--sub); }
