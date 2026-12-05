@@ -205,8 +205,12 @@
 .grafik figcaption b { font-weight: 600; font-size: 15px; }
 .gr__leg { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--sub); }
 .gr__leg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-left: 8px; }
-.gr__row { display: grid; grid-template-columns: 64px 1fr 76px; align-items: center; gap: 12px; padding: 7px 0; }
-.gr__n { font-weight: 600; font-size: 14px; }
+/* строки графика – одна сетка на весь график: колонка подписей по самой длинной (до 40% ширины, дальше перенос по пробелам), полосы у всех строк начинаются с одной линии */
+.grafik { display: grid; grid-template-columns: fit-content(40%) 1fr auto; column-gap: 12px; align-items: center; }
+.grafik figcaption, .grafik .gr__src { grid-column: 1 / -1; }
+.gr__row { display: contents; }
+.gr__row > * { padding: 7px 0; }
+.gr__n { font-weight: 600; font-size: 14px; line-height: 1.25; }
 .gr__bars { display: grid; gap: 4px; }
 .gr__bars i { display: block; height: 12px; border-radius: 4px; }
 .gr__b1 { background: var(--accent); } .gr__b2 { background: #E3E3E8; }
@@ -225,6 +229,8 @@
 .prose ol.shagi { list-style: none; padding: 0; gap: 0; counter-reset: sh; margin-top: 20px; }
 .shagi li { counter-increment: sh; position: relative; padding: 18px 0 18px 50px; border-top: 1px solid var(--line); }
 .shagi li:first-child { border-top: 0; }
+/* пункты списков в сетке не шире колонки: длинный адрес сайта переносится, а не режется справа (05.12.2026, cita-previa и nie на телефоне) */
+.prose ol > li, .krt__i { min-width: 0; overflow-wrap: break-word; }
 .shagi li::before { content: counter(sh); position: absolute; left: 0; top: 16px; width: 32px; height: 32px; border-radius: 50%; background: var(--accent); color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
 .shagi b { display: block; font-weight: 600; font-size: 17px; color: var(--ink); }
 .prose .shagi p { margin-top: 6px; font-size: 16px; line-height: 1.6; }
@@ -253,7 +259,7 @@
   .live { margin: 10px 0 0; display: flex; width: max-content; }
   .kto__grid, .krt { grid-template-columns: 1fr; gap: 10px; }
   .prose .vazhno { padding: 20px 20px 22px; }
-  .gr__row { grid-template-columns: 52px 1fr 70px; gap: 10px; }
+  .grafik { column-gap: 10px; }
   .prose .grafik { padding: 18px 16px; }
   .prose a.also { gap: 14px; padding: 12px 14px 12px 12px; }
   .also__img { width: 92px; height: 72px; }
