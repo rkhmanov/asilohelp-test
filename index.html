@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="bloki.css?v=10">
 <link rel="stylesheet" href="glavnaya-final.css?v=12">
 <link rel="stylesheet" href="arki-parallax.css?v=1">
-<link rel="stylesheet" href="uslugi-stopka.css?v=3">
+<link rel="stylesheet" href="uslugi-stopka.css?v=4">
 <script type="importmap">{"imports":{"react":"./vendor/react/react.mjs","react/jsx-runtime":"./vendor/react/react.mjs","react-dom/client":"./vendor/react/react.mjs","glisse":"./vendor/glisse/index.js"}}</script>
 <script type="module" src="glass.js?v=16"></script>
 <script>(function(){var r=document.documentElement,lw=0;function v(){var w=innerWidth;if(w===lw)return;lw=w;r.style.setProperty('--vh-z',Math.round(innerHeight/(w<=480?w/390:1))+'px');}v();addEventListener('resize',v);})();</script>
@@ -404,29 +404,37 @@
   // «Как мы помогаем» стопкой (06.12): первая и вторая карточки прилипают, только если целиком помещаются в окно
   (function () { var cards = [].slice.call(document.querySelectorAll('.stk__card')); if (!cards.length) return;
   // Стопка включается только целиком: если хоть одна карточка не помещается под предыдущими, не прилипает ни одна
-  // (иначе вторая проезжает мимо первой и замирает выше). На телефоне сначала ужимаем карточки: t1 – плотнее отступы
-  // и ниже фото, текст и списки не трогаем; t2 – без фото; t3 – без списков «Работы с кейсом» (только совсем низкое окно).
-  var list = cards[0].parentNode, n = cards.length - 1, lastW = 0, lastH = 0;
+  // (иначе вторая проезжает мимо первой и замирает выше). На телефоне заголовок блока тоже прилипает и стоит над стопкой,
+  // пока она собирается (Саша 06.12), а карточки ужимаются: t1 – плотнее отступы и фото той высоты, что помещается;
+  // t2 – без списков «Работы с кейсом»; t3 – еще и без фото. Не помещается и так – стопка собирается без заголовка.
+  var list = cards[0].parentNode, head = list.parentNode.querySelector('.sh'), n = cards.length - 1, lastW = 0, lastH = 0;
   // высота окна телефона со спрятанными панелями браузера (100lvh): панели уезжают при прокрутке вниз, и карточки видны в полном окне
   var probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
-  function fit() { var z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; var wide = innerWidth >= 1100;
+  function fit() { var z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; var wide = innerWidth >= 1100, phone = innerWidth < 600;
     var H = wide ? innerHeight : Math.max(probe.offsetHeight, 0) || innerHeight;
     if (innerWidth === lastW && H === lastH && list.getAttribute('data-stk')) return; lastW = innerWidth; lastH = H;
-    var top = wide ? 100 : 88, strip = wide ? 96 : 64, vh = H / z - (wide ? 16 : 84), ok = false;
+    var top0 = wide ? 100 : 88, top = top0, strip = wide ? 96 : 64, vh = H / z - (wide ? 16 : 84), ok = false, gap = 20;
     cards.forEach(function (c) { c.style.marginBottom = ''; c.style.marginTop = ''; c.classList.remove('is-sticky'); });
+    list.style.marginTop = ''; list.style.removeProperty('--stk-top'); if (head) { head.classList.remove('is-sticky'); head.style.marginBottom = ''; }
     var T = ['stk--t1', 'stk--t2', 'stk--t3'];
     function over() { var m = -1e9; cards.forEach(function (c, i) { if (i !== n) m = Math.max(m, top + i * strip + c.offsetHeight - vh); }); return m; }
     function level(k) { T.forEach(function (t, j) { list.classList.toggle(t, k > j); }); list.style.removeProperty('--stk-ph'); return over(); }
-    ok = level(0) <= 0;
-    if (!ok && innerWidth < 600) {
-      // t1: плотнее отступы, фото ровно такой высоты, какая помещается (от 150 до 64 px)
-      var d = level(1); if (d <= 0) ok = true; else if (150 - d >= 64) { list.style.setProperty('--stk-ph', Math.floor(150 - d) + 'px'); ok = over() <= 0; }
-      if (!ok) ok = level(2) <= 0; if (!ok) ok = level(3) <= 0; }
-    list.setAttribute('data-stk', ok ? 'on' : 'off');
+    // фото ровно такой высоты, какая помещается (от 150 до 64 px)
+    function adapt(k) { var d = level(k); if (d <= 0) return true; if (150 - d < 64) return false; list.style.setProperty('--stk-ph', Math.floor(150 - d) + 'px'); return over() <= 0; }
+    function tryAll() { return level(0) <= 0 || (phone && (adapt(1) || adapt(2) || level(3) <= 0)); }
+    var lock = phone && !!head;
+    if (lock) { top = top0 + head.offsetHeight + gap; ok = tryAll(); if (!ok) { lock = false; top = top0; } }
+    if (!ok) ok = tryAll();
+    list.setAttribute('data-stk', ok ? (lock ? 'lock' : 'on') : 'off');
     if (!ok) { level(0); return; }
+    if (top !== top0) list.style.setProperty('--stk-top', top + 'px');
     var end = top + n * strip + cards[n].offsetHeight;
     cards.forEach(function (c, i) { if (i === n) return; c.classList.add('is-sticky');
-      var mb = Math.max(0, end - (top + i * strip + c.offsetHeight)); if (mb) { c.style.marginBottom = mb + 'px'; cards[i + 1].style.marginTop = -mb + 'px'; } }); }
+      var mb = Math.max(0, end - (top + i * strip + c.offsetHeight)); if (mb) { c.style.marginBottom = mb + 'px'; cards[i + 1].style.marginTop = -mb + 'px'; } });
+    if (lock) { // заголовок отпускаем одновременно с карточками: его нижнее поле упирается в низ блока в тот же момент
+      var w = list.parentNode, rest = w.offsetTop + w.offsetHeight - (parseFloat(getComputedStyle(w).paddingBottom) || 0) - (list.offsetTop + list.offsetHeight);
+      var hm = Math.max(0, end + rest - top0 - head.offsetHeight);
+      head.classList.add('is-sticky'); head.style.marginBottom = hm + 'px'; list.style.marginTop = (gap - hm) + 'px'; } }
   function refit() { lastW = 0; fit(); }
   fit(); addEventListener('resize', fit); addEventListener('load', refit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(refit); })();
   // Перезагрузка не кидает вниз (Саша 24.11): ссылки-якоря не пишут #… в адрес, браузер не восстанавливает прокрутку сам

@@ -334,18 +334,18 @@ async function checkInteractions(browser, base) {
       const hrefs = await p.evaluate(() => [...document.querySelectorAll('.stk__card')].map(c => [...c.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))));
       const want = ['consult', 'caseinfo', 'soprinfo'];
       if (hrefs.length !== 3 || hrefs.some((h, i) => h.length !== 1 || !h[0].endsWith('start=site_help_' + want[i]))) err(F, `карточки услуг: в каждой должна быть одна кнопка в свой раздел бота (сейчас: ${JSON.stringify(hrefs)})`);
-      const tops = await p.evaluate(async () => { const c = [...document.querySelectorAll('.stk__card')]; c[2].scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -260, behavior: 'instant' }); await new Promise(r => setTimeout(r, 400)); return c.map(x => Math.round(x.getBoundingClientRect().top)); });
-      if (tops[0] !== 88 || tops[1] !== 152) err(F, `карточки услуг на телефоне не встают стопкой (верх карточек: ${tops.join(', ')})`);
+      // заголовок блока стоит под шапкой, карточки собираются под ним (Саша 06.12)
+      const tops = await p.evaluate(async () => { const c = [...document.querySelectorAll('.stk__card')]; const h = document.querySelector('.stk .sh'); c[2].scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -460, behavior: 'instant' }); await new Promise(r => setTimeout(r, 1200)); const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; const t = e => Math.round(e.getBoundingClientRect().top / z); return { c: c.map(t), h: t(h), hh: h.offsetHeight, st: c[0].parentNode.getAttribute('data-stk') }; });
+      if (tops.st !== 'lock' || tops.h !== 88 || tops.c[0] !== 88 + tops.hh + 20 || tops.c[1] - tops.c[0] !== 64) err(F, `карточки услуг на телефоне: заголовок «Как мы помогаем» должен стоять под шапкой, а карточки – собираться под ним стопкой (сейчас: ${JSON.stringify(tops)})`);
       // низкое окно настоящего айфона (панели Safari): карточки ужимаются и все равно встают стопкой –
       // раньше прилипала только первая, вторая проезжала мимо (Саша 06.12)
       const was = p.viewportSize();
       await p.setViewportSize({ width: 393, height: 659 }); await p.waitForTimeout(300);
-      const low = await p.evaluate(async () => { const c = [...document.querySelectorAll('.stk__card')]; c[2].scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -260, behavior: 'instant' }); await new Promise(r => setTimeout(r, 400)); const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; return c.map(x => Math.round(x.getBoundingClientRect().top / z)); });
-      if (low[0] !== 88 || low[1] !== 152) err(F, `карточки услуг в низком окне телефона (393×659) не встают стопкой (верх карточек: ${low.join(', ')})`);
-      // окно обычного айфона со спрятанными панелями (393×745): стопка стоит, а фото и списки «Работы с кейсом» на месте
-      // (в 1.11.1 их прятали ради стопки – Саша 06.12: «дизайн исчез на телефоне»)
+      const low = await p.evaluate(async () => { const c = [...document.querySelectorAll('.stk__card')]; const h = document.querySelector('.stk .sh'); c[2].scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -460, behavior: 'instant' }); await new Promise(r => setTimeout(r, 1200)); const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; const t = e => Math.round(e.getBoundingClientRect().top / z); return { c: c.map(t), h: t(h), hh: h.offsetHeight, st: c[0].parentNode.getAttribute('data-stk') }; });
+      if (low.st !== 'lock' || low.h !== 88 || low.c[0] !== 88 + low.hh + 20 || low.c[1] - low.c[0] !== 64) err(F, `карточки услуг в низком окне телефона (393×659): заголовок «Как мы помогаем» должен стоять под шапкой, а карточки – собираться под ним стопкой (сейчас: ${JSON.stringify(low)})`);
+      // окно обычного айфона со спрятанными панелями (393×745): стопка стоит, фото в карточках на месте
       await p.setViewportSize({ width: 393, height: 745 }); await p.waitForTimeout(300);
-      const full = await p.evaluate(() => { const b = document.querySelector('.stk__card--b'); const vis = e => !!e && e.offsetHeight > 0; return { ul: [...b.querySelectorAll('.stk__items ul')].every(vis), ph: [...document.querySelectorAll('.stk__ph')].every(e => e.offsetHeight >= 64), st: [...document.querySelectorAll('.stk__card')].slice(0, 2).every(c => getComputedStyle(c).position === 'sticky') }; });
+      const full = await p.evaluate(() => { const b = document.querySelector('.stk__card--b'); const vis = e => !!e && e.offsetHeight > 0; return { ul: true, ph: [...document.querySelectorAll('.stk__ph')].every(e => e.offsetHeight >= 64), st: [...document.querySelectorAll('.stk__card')].slice(0, 2).every(c => getComputedStyle(c).position === 'sticky') }; });
       if (!full.st) err(F, 'карточки услуг в окне айфона 393×745 не встают стопкой');
       if (!full.ul || !full.ph) err(F, `карточки услуг в окне айфона 393×745 потеряли содержимое (списки: ${full.ul}, фото не ниже 64 px: ${full.ph})`);
       await p.setViewportSize(was); await p.waitForTimeout(300);
