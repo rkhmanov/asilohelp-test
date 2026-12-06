@@ -47,7 +47,7 @@
   var steps = $('.w-step');
 
   // липкая стопка шагов. Компьютер: карточка прилипает под шапкой, только если целиком помещается в окно.
-  // Телефон и планшет: карточки выше окна, поэтому каждая доезжает до своего низа, замирает, и следующая наезжает на нее.
+  // Телефон и планшет: карточка тоже встает под шапкой, следующая наезжает на нее; та, что выше окна, сначала доезжает до своего низа.
   // Высоту окна берем со спрятанными панелями браузера (100lvh), чтобы стопка не прыгала, когда панели уезжают.
   var probe = document.createElement('div');
   probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
@@ -60,12 +60,11 @@
       return;
     }
     var low = (probe.offsetHeight || innerHeight) / z - (innerWidth <= 480 ? 84 : 16), last = steps.length - 1;
-    // включаем только целиком: все карточки, кроме последней, должны быть выше свободной части окна
-    var on = !still && steps.length > 1 && steps.every(function (s, i) { return i === last || s.offsetHeight + 88 > low; });
     steps.forEach(function (s, i) {
-      s.classList.remove('is-sticky');
-      s.classList.toggle('is-stack', on && i !== last);
-      if (on && i !== last) s.style.setProperty('--stk', Math.round(low - s.offsetHeight) + 'px'); else s.style.removeProperty('--stk');
+      var on = !still && i !== last;
+      s.classList.remove('is-sticky'); s.classList.toggle('is-stack', on);
+      // карточка встает под шапкой со сдвигом на край; если она выше окна – замирает, показав свой низ
+      if (on) s.style.setProperty('--stk', Math.round(Math.min(88 + i * 8, low - s.offsetHeight)) + 'px'); else s.style.removeProperty('--stk');
     });
   }
 
