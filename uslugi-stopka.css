@@ -70,19 +70,18 @@
   .stk__card--a .stk__items small { margin-top: 3px; font-family: 'Montserrat', sans-serif; font-size: 13px; line-height: 18px; color: var(--sub); }
 }
 @media (max-width: 599px) {
-  /* ужатые карточки: скрипт ставит t1–t3, когда вторая карточка не помещается в окно под первой.
+  /* ужатые карточки: скрипт ставит t1–t3 и высоту фото --stk-ph, когда вторая карточка не помещается в окно под первой.
      Ужимаем только воздух и фото, тексты и списки остаются (Саша 06.12: «дизайн исчез на телефоне»). */
-  .stk--t1 .stk__ph, .stk--t1 .stk__card--b .stk__ph { height: 112px; }
+  .stk--t1 .stk__ph, .stk--t1 .stk__card--b .stk__ph { height: var(--stk-ph, 150px); }
   .stk--t1 .stk__body { gap: 12px; padding-top: 12px; }
   .stk--t1 .stk__card { padding-bottom: 16px; }
   .stk--t1 .stk__items > li { padding-bottom: 10px; }
   .stk--t1 .stk__card--b .stk__items > li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; align-items: baseline; }
   .stk--t1 .stk__card--b .stk__items > li > p, .stk--t1 .stk__card--b .stk__items > li > ul { grid-column: 1 / -1; }
   .stk--t1 .stk__card--b .stk__items > li > small { grid-column: 2; grid-row: 1; margin-top: 0; white-space: nowrap; }
-  .stk--t2 .stk__ph, .stk--t2 .stk__card--b .stk__ph { height: 72px; }
-  .stk--t3 .stk__card--a .stk__ph, .stk--t3 .stk__card--b .stk__ph { display: none; }
+  .stk--t2 .stk__card--a .stk__ph, .stk--t2 .stk__card--b .stk__ph { display: none; }
   /* совсем низкое окно (ниже 600 px без панелей): иначе стопка не собирается вовсе */
-  .stk--t4 .stk__card--b .stk__items ul { display: none; }
+  .stk--t3 .stk__card--b .stk__items ul { display: none; }
 }
 @media (min-width: 600px) and (max-width: 1099px) {
   .stk__items { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } .stk__ph, .stk__card--b .stk__ph { height: 240px; }

@@ -404,8 +404,8 @@
   // «Как мы помогаем» стопкой (06.12): первая и вторая карточки прилипают, только если целиком помещаются в окно
   (function () { var cards = [].slice.call(document.querySelectorAll('.stk__card')); if (!cards.length) return;
   // Стопка включается только целиком: если хоть одна карточка не помещается под предыдущими, не прилипает ни одна
-  // (иначе вторая проезжает мимо первой и замирает выше). На телефоне сначала ужимаем карточки (t1–t3): сжимаем отступы
-  // и фото, текст и списки не трогаем; списки «Работы с кейсом» прячем только в совсем низком окне (t4).
+  // (иначе вторая проезжает мимо первой и замирает выше). На телефоне сначала ужимаем карточки: t1 – плотнее отступы
+  // и ниже фото, текст и списки не трогаем; t2 – без фото; t3 – без списков «Работы с кейсом» (только совсем низкое окно).
   var list = cards[0].parentNode, n = cards.length - 1, lastW = 0, lastH = 0;
   // высота окна телефона со спрятанными панелями браузера (100lvh): панели уезжают при прокрутке вниз, и карточки видны в полном окне
   var probe = document.createElement('div'); probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none'; document.body.appendChild(probe);
@@ -414,10 +414,16 @@
     if (innerWidth === lastW && H === lastH && list.getAttribute('data-stk')) return; lastW = innerWidth; lastH = H;
     var top = wide ? 100 : 88, strip = wide ? 96 : 64, vh = H / z - (wide ? 16 : 84), ok = false;
     cards.forEach(function (c) { c.style.marginBottom = ''; c.style.marginTop = ''; c.classList.remove('is-sticky'); });
-    for (var lv = 0; lv < 5 && !ok; lv++) { ['stk--t1', 'stk--t2', 'stk--t3', 'stk--t4'].forEach(function (t, k) { list.classList.toggle(t, lv > k); });
-      ok = cards.every(function (c, i) { return i === n || top + i * strip + c.offsetHeight <= vh; }); if (innerWidth >= 600) break; }
+    var T = ['stk--t1', 'stk--t2', 'stk--t3'];
+    function over() { var m = -1e9; cards.forEach(function (c, i) { if (i !== n) m = Math.max(m, top + i * strip + c.offsetHeight - vh); }); return m; }
+    function level(k) { T.forEach(function (t, j) { list.classList.toggle(t, k > j); }); list.style.removeProperty('--stk-ph'); return over(); }
+    ok = level(0) <= 0;
+    if (!ok && innerWidth < 600) {
+      // t1: плотнее отступы, фото ровно такой высоты, какая помещается (от 150 до 64 px)
+      var d = level(1); if (d <= 0) ok = true; else if (150 - d >= 64) { list.style.setProperty('--stk-ph', Math.floor(150 - d) + 'px'); ok = over() <= 0; }
+      if (!ok) ok = level(2) <= 0; if (!ok) ok = level(3) <= 0; }
     list.setAttribute('data-stk', ok ? 'on' : 'off');
-    if (!ok) { list.classList.remove('stk--t1', 'stk--t2', 'stk--t3', 'stk--t4'); return; }
+    if (!ok) { level(0); return; }
     var end = top + n * strip + cards[n].offsetHeight;
     cards.forEach(function (c, i) { if (i === n) return; c.classList.add('is-sticky');
       var mb = Math.max(0, end - (top + i * strip + c.offsetHeight)); if (mb) { c.style.marginBottom = mb + 'px'; cards[i + 1].style.marginTop = -mb + 'px'; } }); }

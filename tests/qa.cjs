@@ -345,9 +345,9 @@ async function checkInteractions(browser, base) {
       // окно обычного айфона со спрятанными панелями (393×745): стопка стоит, а фото и списки «Работы с кейсом» на месте
       // (в 1.11.1 их прятали ради стопки – Саша 06.12: «дизайн исчез на телефоне»)
       await p.setViewportSize({ width: 393, height: 745 }); await p.waitForTimeout(300);
-      const full = await p.evaluate(() => { const b = document.querySelector('.stk__card--b'); const vis = e => !!e && e.offsetHeight > 0; return { ul: [...b.querySelectorAll('.stk__items ul')].every(vis), ph: [...document.querySelectorAll('.stk__ph')].every(e => e.offsetHeight >= 100), st: [...document.querySelectorAll('.stk__card')].slice(0, 2).every(c => getComputedStyle(c).position === 'sticky') }; });
+      const full = await p.evaluate(() => { const b = document.querySelector('.stk__card--b'); const vis = e => !!e && e.offsetHeight > 0; return { ul: [...b.querySelectorAll('.stk__items ul')].every(vis), ph: [...document.querySelectorAll('.stk__ph')].every(e => e.offsetHeight >= 64), st: [...document.querySelectorAll('.stk__card')].slice(0, 2).every(c => getComputedStyle(c).position === 'sticky') }; });
       if (!full.st) err(F, 'карточки услуг в окне айфона 393×745 не встают стопкой');
-      if (!full.ul || !full.ph) err(F, `карточки услуг в окне айфона 393×745 потеряли содержимое (списки: ${full.ul}, фото не ниже 100 px: ${full.ph})`);
+      if (!full.ul || !full.ph) err(F, `карточки услуг в окне айфона 393×745 потеряли содержимое (списки: ${full.ul}, фото не ниже 64 px: ${full.ph})`);
       await p.setViewportSize(was); await p.waitForTimeout(300);
     }
     const tabHref = await p.evaluate(() => [...document.querySelectorAll('.tabbar-lg a')].map(a => a.getAttribute('href')).find(h => /t\.me/.test(h || '')) || '');
