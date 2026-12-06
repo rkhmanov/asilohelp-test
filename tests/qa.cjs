@@ -336,6 +336,13 @@ async function checkInteractions(browser, base) {
       if (hrefs.length !== 3 || hrefs.some((h, i) => h.length !== 1 || !h[0].endsWith('start=site_help_' + want[i]))) err(F, `карточки услуг: в каждой должна быть одна кнопка в свой раздел бота (сейчас: ${JSON.stringify(hrefs)})`);
       const tops = await p.evaluate(async () => { const c = [...document.querySelectorAll('.stk__card')]; c[2].scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -260, behavior: 'instant' }); await new Promise(r => setTimeout(r, 400)); return c.map(x => Math.round(x.getBoundingClientRect().top)); });
       if (tops[0] !== 88 || tops[1] !== 152) err(F, `карточки услуг на телефоне не встают стопкой (верх карточек: ${tops.join(', ')})`);
+      // низкое окно настоящего айфона (панели Safari): карточки ужимаются и все равно встают стопкой –
+      // раньше прилипала только первая, вторая проезжала мимо (Саша 06.12)
+      const was = p.viewportSize();
+      await p.setViewportSize({ width: 393, height: 659 }); await p.waitForTimeout(300);
+      const low = await p.evaluate(async () => { const c = [...document.querySelectorAll('.stk__card')]; c[2].scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -260, behavior: 'instant' }); await new Promise(r => setTimeout(r, 400)); const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; return c.map(x => Math.round(x.getBoundingClientRect().top / z)); });
+      if (low[0] !== 88 || low[1] !== 152) err(F, `карточки услуг в низком окне телефона (393×659) не встают стопкой (верх карточек: ${low.join(', ')})`);
+      await p.setViewportSize(was); await p.waitForTimeout(300);
     }
     const tabHref = await p.evaluate(() => [...document.querySelectorAll('.tabbar-lg a')].map(a => a.getAttribute('href')).find(h => /t\.me/.test(h || '')) || '');
     if (!/start=site_tabbar_start/.test(tabHref)) err(F, '«Заявка» в нижнем меню не ведет в бота');
