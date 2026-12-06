@@ -5,6 +5,7 @@ cat: Основы
 img: stati/pravyj-povorot-pp-vox.webp
 lead: Витрина всех блоков, из которых собираются статьи сайта: как выглядят и где их ставить. Страница только для команды, на сайт не переносится. Правила – docs/oformlenie-statej.md.
 metka: makety
+opublikovano: 03.12.2026
 order: 999
 ---
 :::short
