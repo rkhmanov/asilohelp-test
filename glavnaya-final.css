@@ -242,3 +242,13 @@
   .who .dark { height: auto; min-height: 589px; }
   .who .dark__text { padding-bottom: 2px; }
 }
+/* Телефон, 06.12: фото крупнее – 250×312 вместо 214×266, выступает на 40 сверху (снизу ему не выйти – под ним текст),
+   наклейки и текст сдвинуты под новое фото, плашка на столько же выше (Саша 06.12.2026) */
+@media (max-width: 600px) {
+  .who .dark { min-height: 616px; margin-top: 72px; }
+  .who .dark__photo { left: 54px; top: -40px; width: 250px; height: 312px; }
+  .who .chip--1 { left: 258px !important; top: 14px !important; }
+  .who .chip--2 { left: 6px !important; top: 104px !important; }
+  .who .chip--3 { left: 204px !important; top: 206px !important; }
+  .who .dark__text { padding-top: 290px; }
+}
