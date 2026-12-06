@@ -24,7 +24,7 @@
 <link rel="stylesheet" href="bloki.css?v=10">
 <link rel="stylesheet" href="glavnaya-final.css?v=12">
 <link rel="stylesheet" href="arki-parallax.css?v=1">
-<link rel="stylesheet" href="uslugi-stopka.css?v=1">
+<link rel="stylesheet" href="uslugi-stopka.css?v=2">
 <script type="importmap">{"imports":{"react":"./vendor/react/react.mjs","react/jsx-runtime":"./vendor/react/react.mjs","react-dom/client":"./vendor/react/react.mjs","glisse":"./vendor/glisse/index.js"}}</script>
 <script type="module" src="glass.js?v=16"></script>
 <script>(function(){var r=document.documentElement,lw=0;function v(){var w=innerWidth;if(w===lw)return;lw=w;r.style.setProperty('--vh-z',Math.round(innerHeight/(w<=480?w/390:1))+'px');}v();addEventListener('resize',v);})();</script>
@@ -403,14 +403,21 @@
   document.querySelectorAll('.flip').forEach(f => f.addEventListener('pointermove', e => { const r = f.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width * 100; f.style.setProperty('--mx', x.toFixed(1) + '%'); }));
   // «Как мы помогаем» стопкой (06.12): первая и вторая карточки прилипают, только если целиком помещаются в окно
   (function () { var cards = [].slice.call(document.querySelectorAll('.stk__card')); if (!cards.length) return;
-    function fit() { var z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; var wide = innerWidth >= 1100;
-      var top = wide ? 100 : 88, strip = wide ? 96 : 64, vh = innerHeight / z - (wide ? 16 : 84);
-      var n = cards.length - 1, end = top + n * strip + cards[n].offsetHeight;
-      cards.forEach(function (c) { c.style.marginBottom = ''; c.style.marginTop = ''; });
-      cards.forEach(function (c, i) { var on = i < n && top + i * strip + c.offsetHeight <= vh; c.classList.toggle('is-sticky', on);
-        // запас снизу (и такой же минус у следующей): вся стопка уезжает вместе, последняя карточка не наползает на полоски
-        var mb = on ? Math.max(0, end - (top + i * strip + c.offsetHeight)) : 0; if (mb) { c.style.marginBottom = mb + 'px'; cards[i + 1].style.marginTop = -mb + 'px'; } }); }
-    fit(); addEventListener('resize', fit); addEventListener('load', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); })();
+  // Стопка включается только целиком: если хоть одна карточка не помещается под предыдущими, не прилипает ни одна
+  // (иначе вторая проезжает мимо первой и замирает выше). На телефоне сначала ужимаем карточки (t1, t2).
+  var list = cards[0].parentNode, n = cards.length - 1, lastW = 0, minH = 0;
+  function fit(e) { var z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; var wide = innerWidth >= 1100;
+    // панели браузера на телефоне прячутся при прокрутке и меняют высоту окна – считаем по наименьшей, чтобы карточки не прыгали
+    if (innerWidth !== lastW) { lastW = innerWidth; minH = innerHeight; } else if (!wide && innerHeight >= minH && e && e.type === 'resize') return; else if (!wide) minH = Math.min(minH, innerHeight); else minH = innerHeight;
+    var top = wide ? 100 : 88, strip = wide ? 96 : 64, vh = minH / z - (wide ? 16 : 84), ok = false;
+    cards.forEach(function (c) { c.style.marginBottom = ''; c.style.marginTop = ''; c.classList.remove('is-sticky'); });
+    for (var lv = 0; lv < 3 && !ok; lv++) { list.classList.toggle('stk--t1', lv > 0); list.classList.toggle('stk--t2', lv > 1);
+      ok = cards.every(function (c, i) { return i === n || top + i * strip + c.offsetHeight <= vh; }); if (innerWidth >= 600) break; }
+    if (!ok) { list.classList.remove('stk--t1', 'stk--t2'); return; }
+    var end = top + n * strip + cards[n].offsetHeight;
+    cards.forEach(function (c, i) { if (i === n) return; c.classList.add('is-sticky');
+      var mb = Math.max(0, end - (top + i * strip + c.offsetHeight)); if (mb) { c.style.marginBottom = mb + 'px'; cards[i + 1].style.marginTop = -mb + 'px'; } }); }
+  fit(); addEventListener('resize', fit); addEventListener('load', fit); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit); })();
   // Перезагрузка не кидает вниз (Саша 24.11): ссылки-якоря не пишут #… в адрес, браузер не восстанавливает прокрутку сам
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   // Пришли с другой страницы по ссылке index.html#help (#news, #us…): # убираем сразу, а к блоку едем сами.

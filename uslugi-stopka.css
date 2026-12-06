@@ -2,7 +2,7 @@
    Макет: Figma 5365:5766. Первая и вторая карточки прилипают к верху окна, следующая наезжает,
    от прежней остается полоска с заголовком и кнопкой. Прилипание включает скрипт в index.html
    (класс is-sticky) – только если карточка целиком помещается в окно. */
-.stk { padding: 56px 0 72px; }
+.stk { padding: 32px 0 72px; }
 .stk .sh h2 span { color: var(--accent); opacity: 1; }
 .stk__list { margin-top: 56px; display: flex; flex-direction: column; gap: 16px; }
 .stk__card { --fg: var(--ink); --sub: #5B4A50; --mut: var(--accent); position: relative; border-radius: 32px; background: #F6DADF; color: var(--fg);
@@ -38,7 +38,7 @@
 .stk__more a:hover { background: var(--ink); }
 
 @media (max-width: 1099px) {
-  .stk { padding: 40px 0 48px; }
+  .stk { padding: 16px 0 48px; }
   .stk__list { margin-top: 28px; gap: 12px; }
   .stk__card { border-radius: 20px; padding: 0 16px 20px; }
   .stk__card.is-sticky { top: var(--stk-top, 88px); }
@@ -68,6 +68,12 @@
   /* на телефоне у консультаций вместо описания короткая строка про формат – иначе карточка не помещается в окно */
   .stk__card--a .stk__items p { display: none; }
   .stk__card--a .stk__items small { margin-top: 3px; font-family: 'Montserrat', sans-serif; font-size: 13px; line-height: 18px; color: var(--sub); }
+}
+@media (max-width: 599px) {
+  /* ужатые карточки: скрипт ставит t1/t2, когда вторая карточка не помещается в окно под первой */
+  .stk--t1 .stk__ph, .stk--t1 .stk__card--b .stk__ph { height: 96px; }
+  .stk--t1 .stk__card--b .stk__items ul { display: none; }
+  .stk--t2 .stk__card--a .stk__ph, .stk--t2 .stk__card--b .stk__ph { display: none; }
 }
 @media (min-width: 600px) and (max-width: 1099px) {
   .stk__items { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; } .stk__ph, .stk__card--b .stk__ph { height: 240px; }
