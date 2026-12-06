@@ -16,6 +16,7 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from tipograf import typo  # noqa: E402  висячие предлоги
 from podval import podval  # noqa: E402  общий подвал
 import bloki  # noqa: E402  общий блок заявки «¿Empezamos?»
+from kartinki import dopolni  # noqa: E402  width/height у картинок
 
 try:
     import markdown
@@ -25,7 +26,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=18">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=19">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -35,6 +36,20 @@ MUST = ["airport-application", "lgbt-evidence", "interview"]  # «Стоит п�
 # ── общие куски ──────────────────────────────────────────────────────────────
 
 TEST_URL = "https://rkhmanov.github.io/asilohelp-test/"
+SITE_URL = "https://asilohelp.com"  # боевой адрес: разметка JSON-LD статей (Article, BreadcrumbList)
+
+
+def iso(d, a):
+    """23.11.2026 → 2026-11-23 (даты статьи в разметке для поиска)."""
+    m = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{4})", d.strip())
+    if not m:
+        sys.exit(f"{a['slug']}.md: дата «{d}» не в виде ДД.ММ.ГГГГ")
+    return f"{m.group(3)}-{m.group(2)}-{m.group(1)}"
+
+
+def ld_json(d):
+    """JSON-LD в <script>: «</» не должен закрыть тег раньше времени."""
+    return json.dumps(d, ensure_ascii=False).replace("</", "<\\/")
 
 
 def og_tags(og):
@@ -382,6 +397,8 @@ def blk_shansy(arg, body, ctx):
 BLOCKS = {"kto": blk_kto, "vazhno": blk_vazhno, "spoiler": blk_spoiler, "hronologiya": blk_hronologiya, "grafik": blk_grafik,
           "kartochki": blk_kartochki, "shagi": blk_shagi, "chitaite": blk_chitaite, "bot": blk_bot,
           "qa": blk_qa, "citata": blk_citata, "kommentarij": blk_kommentarij, "usluga": blk_usluga, "shansy": blk_shansy}
+# :::имя аргументы ⏎ тело ⏎ ::: – один блок нового макета
+BLOK_RE = re.compile(r"^:::(" + "|".join(BLOCKS) + r")[ \t]*([^\n]*)\n(?:(.*?)\n)??:::[ \t]*$", re.S | re.M)
 
 
 def render_body(a, pre, arts=()):
@@ -392,8 +409,17 @@ def render_body(a, pre, arts=()):
     faq_html = ""
     fm = re.search(r"^## Вопросы по теме\s*\n(.*)$", body, re.S | re.M)
     if fm:
-        body = body[: fm.start()]
-        items = re.split(r"^\?\?\s*", fm.group(1), flags=re.M)
+        # Блоки после вопросов (плашка :::bot в конце статьи) – не часть последнего ответа: возвращаем их в текст статьи.
+        # Иначе сырой «:::bot … :::» попадал в ответ и в JSON-LD FAQPage, а кнопка в бота не рисовалась (было с 1.6.0).
+        hvost = []
+        def iz_voprosov(m):
+            hvost.append(m.group(0))
+            return ""
+        voprosy = re.sub(BLOK_RE, iz_voprosov, fm.group(1))
+        if ":::" in voprosy:
+            sys.exit(f"{a['slug']}.md: в «Вопросах по теме» остался незакрытый или неизвестный блок «:::»")
+        body = body[: fm.start()] + "".join("\n\n" + x + "\n" for x in hvost)
+        items = re.split(r"^\?\?\s*", voprosy, flags=re.M)
         qs = []
         for it in items:
             it = it.strip()
@@ -413,7 +439,7 @@ def render_body(a, pre, arts=()):
     def blk(m):
         made.append(BLOCKS[m.group(1)](m.group(2).strip(), m.group(3) or "", ctx))
         return f"\n\nNEWBLOCK{len(made) - 1}\n\n"
-    body = re.sub(r"^:::(" + "|".join(BLOCKS) + r")[ \t]*([^\n]*)\n(?:(.*?)\n)??:::[ \t]*$", blk, body, flags=re.S | re.M)
+    body = re.sub(BLOK_RE, blk, body)
     a["terms"] = sorted(used)
     # блоки
     shorts = []
@@ -546,8 +572,22 @@ def article_page(a, arts):
     rest = [x for x in arts if x is not a and x not in same]
     nxt = (same + sorted(rest, key=lambda x: abs(x["order"] - a["order"])))[:3]
     toc_html = "".join(f'<a href="#{i}">{html.escape(t)}</a>' for i, t in toc)
-    ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "inLanguage": "ru",
-          "author": {"@type": "Organization", "name": "asilohelp"}, "dateModified": "-".join(reversed((a.get("obnovleno") or TODAY).split(".")))}
+    # Разметка для поиска. Адреса сразу боевые (тест закрыт от поисковиков): перенос их не трогает.
+    url = f"{SITE_URL}/articles/{a['slug']}"
+    izmeneno, opublikovano = iso(a.get("obnovleno") or TODAY, a), iso(a.get("opublikovano") or TODAY, a)
+    if opublikovano > izmeneno:
+        sys.exit(f"{a['slug']}.md: opublikovano ({opublikovano}) позже obnovleno ({izmeneno}) – допишите или поправьте obnovleno")
+    ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a.get("seo_desc") or a["lead"],
+          "inLanguage": "ru", "image": [f"{SITE_URL}/{og_image(a) or 'img/' + a['img']}"],
+          "datePublished": opublikovano, "dateModified": izmeneno,
+          "author": {"@type": "Organization", "name": "asilohelp", "url": SITE_URL + "/"},
+          "publisher": {"@type": "Organization", "@id": SITE_URL + "/#org", "name": "ЛГБТ-беженство | Испания", "alternateName": "asilohelp",
+                        "url": SITE_URL + "/", "logo": {"@type": "ImageObject", "url": SITE_URL + "/img/logo.svg"}},
+          "mainEntityOfPage": {"@type": "WebPage", "@id": url}}
+    ld_crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
+        {"@type": "ListItem", "position": 1, "name": "Главная", "item": SITE_URL + "/"},
+        {"@type": "ListItem", "position": 2, "name": "Статьи", "item": SITE_URL + "/articles"},
+        {"@type": "ListItem", "position": 3, "name": a["short"], "item": url}]}
     if a.get("faq"):
         ld_faq = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
             {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": re.sub("<[^>]+>", "", ans)}} for q, ans in a["faq"]]}
@@ -555,8 +595,8 @@ def article_page(a, arts):
         ld_faq = None
     defs = {k: [SLOVAR[k][0], typo(html.escape(SLOVAR[k][1]))] for k in a.get("terms", [])}
     terms_js = (f'<script type="application/json" id="terms">{json.dumps(defs, ensure_ascii=False)}</script>' if defs else "")
-    jsonld = terms_js + f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>' + (
-        f'\n<script type="application/ld+json">{json.dumps(ld_faq, ensure_ascii=False)}</script>' if ld_faq else "")
+    jsonld = terms_js + f'<script type="application/ld+json">{ld_json(ld)}</script>\n<script type="application/ld+json">{ld_json(ld_crumbs)}</script>' + (
+        f'\n<script type="application/ld+json">{ld_json(ld_faq)}</script>' if ld_faq else "")
     # seo_title / seo_desc – короче для выдачи Google (title ≤ 60, description ≤ 160); H1 и разметка остаются полными
     og_img = og_image(a)
     og = {"title": a.get("seo_title") or a["title"], "desc": a.get("seo_desc") or a["lead"], "img": og_img,
@@ -756,15 +796,15 @@ def main():
     for old in OUT.glob("*.html"):
         old.unlink()
     for a in arts:
-        (OUT / f"{a['slug']}.html").write_text(typo(article_page(a, arts)), encoding="utf-8")
-    (ROOT / "articles.html").write_text(typo(list_page(arts).replace("start=site_statya_", "start=site_stati_")), encoding="utf-8")  # метка кнопок: site_stati_…
+        (OUT / f"{a['slug']}.html").write_text(dopolni(typo(article_page(a, arts)), f"articles/{a['slug']}.html"), encoding="utf-8")
+    (ROOT / "articles.html").write_text(dopolni(typo(list_page(arts).replace("start=site_statya_", "start=site_stati_")), "articles.html"), encoding="utf-8")  # метка кнопок: site_stati_…
     if (ROOT / "source" / "o-nas.body.html").exists():
-        (ROOT / "about.html").write_text(typo(about_page().replace("start=site_statya_", "start=site_onas_")), encoding="utf-8")  # метка кнопок: site_onas_…
+        (ROOT / "about.html").write_text(dopolni(typo(about_page().replace("start=site_statya_", "start=site_onas_")), "about.html"), encoding="utf-8")  # метка кнопок: site_onas_…
     # витрина блоков для команды (Саша 03.12.2026): docs/makety-blokov.html, на сайт не переносится (perenos.py пропускает docs/)
     mk = ROOT / "source" / "makety-blokov.md"
     if mk.exists():
         (ROOT / "docs" / "makety-blokov.html").write_text(typo(article_page(dict(parse(mk), slug=arts[0]["slug"]), arts)), encoding="utf-8")  # slug чужой – только чтобы собрать блок заявки; метки кнопок – site_artmakety_…
-    (ROOT / "404.html").write_text(typo(page_404()), encoding="utf-8")  # страница 404 (метки site_404_…)
+    (ROOT / "404.html").write_text(dopolni(typo(page_404()), "404.html"), encoding="utf-8")  # страница 404 (метки site_404_…)
     print(f"статей: {len(arts)} → articles/, articles.html" + (", about.html" if (ROOT / 'about.html').exists() else ""))
 
 
