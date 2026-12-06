@@ -12,6 +12,8 @@
 //   • «Оставить заявку» и «Заявка» в нижнем меню ведут в главное меню бота (цель start, Саша, 27.11.2026);
 //   • кнопки «Оставить заявку», «Оценить шансы», «Записаться» ведут в бота, а не на форму #apply (Саша, 24.11.2026; архивные и пробные страницы не в счет);
 //   • нигде (страницы, их скрипты, *.js сайта, исходники статей) нет ссылок на Notion – базу знаний с сайта даем только через бота (Саша, 30.11.2026).
+//   • на странице и в JSON-LD нет сырой разметки статей «:::» (блок :::bot в «Вопросах по теме»), JSON-LD разбирается, у статьи есть Article
+//     (datePublished, dateModified, image, publisher, mainEntityOfPage) и BreadcrumbList (06.12.2026).
 // В браузере (Chromium из Playwright) на ширине 360, 390, 768 и 1440:
 //   • нет ошибок JavaScript и битых локальных файлов;
 //   • нет горизонтальной прокрутки;
@@ -85,8 +87,39 @@ function checkNotionFiles() {
     for (const m of fs.readFileSync(path.join(ROOT, f), 'utf8').matchAll(NOTION)) err(f, `ссылка на Notion: ${m[0]} – базу знаний даем только через бота`);
 }
 
+// Разметка статей не должна протекать на страницу: сырой блок «:::bot … :::» был виден в последнем ответе «Вопросов по теме»
+// и попадал в JSON-LD FAQPage (с 1.6.0 до 1.9.0). JSON-LD должен разбираться, у статьи – полный Article и BreadcrumbList.
+function checkRazmetka(file, html) {
+  if (file.startsWith('docs/')) return;  // витрина блоков для команды показывает сам синтаксис
+  const vidimoe = markup(html).replace(/<[^>]+>/g, ' ');
+  const i = vidimoe.indexOf(':::');
+  if (i >= 0) err(file, `на странице виден сырой блок разметки: «${vidimoe.slice(i, i + 60).replace(/\s+/g, ' ')}…»`);
+  const types = [];
+  for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+    if (m[1].includes(':::')) err(file, 'в JSON-LD попал сырой блок разметки «:::»');
+    let d;
+    try { d = JSON.parse(m[1]); } catch (e) { err(file, `JSON-LD не разбирается: ${e.message}`); continue; }
+    for (const x of d['@graph'] || [d]) {
+      types.push(x['@type']);
+      if (x['@type'] !== 'Article') continue;
+      for (const k of ['headline', 'image', 'datePublished', 'dateModified', 'author', 'publisher', 'mainEntityOfPage'])
+        if (!x[k] || (Array.isArray(x[k]) && !x[k].length)) err(file, `в JSON-LD Article нет ${k}`);
+      for (const k of ['datePublished', 'dateModified'])
+        if (x[k] && !/^\d{4}-\d{2}-\d{2}$/.test(x[k])) err(file, `JSON-LD Article: ${k} не в виде ГГГГ-ММ-ДД: ${x[k]}`);
+      if (x.datePublished > x.dateModified) err(file, 'JSON-LD Article: datePublished позже dateModified');
+      for (const u of [].concat(x.image || [])) {
+        const rel = String(u).replace(/^https:\/\/asilohelp\.com\//, '');
+        if (rel === String(u) || !fs.existsSync(path.join(ROOT, rel))) err(file, `JSON-LD Article: нет картинки ${u}`);
+      }
+    }
+  }
+  if (/^articles\/[^/]+\.html$/.test(file))
+    for (const t of ['Article', 'BreadcrumbList']) if (!types.includes(t)) err(file, `у статьи нет JSON-LD ${t}`);
+}
+
 function checkStatic(file) {
   const html = read(file);
+  checkRazmetka(file, html);
   if (!/<meta\s+name="robots"\s+content="noindex/i.test(html)) err(file, 'нет <meta name="robots" content="noindex, nofollow">');
   if (!/<html[^>]*\slang="/i.test(html)) warn(file, 'у <html> нет lang');
   if (!/<meta\s+name="viewport"/i.test(html)) err(file, 'нет <meta name="viewport"> – на телефоне будет мелко');
@@ -370,6 +403,9 @@ async function checkInteractions(browser, base) {
     catch (e) { err('source/voprosy.py', String(e.stderr || e.message).trim()); }
     try { require('child_process').execFileSync('python3', ['-B', path.join(ROOT, 'source/tipograf.py'), '--check'], { stdio: 'pipe' }); }
     catch (e) { err('source/tipograf.py', String(e.stderr || e.message).trim()); }
+    // у картинок есть width и height (06.12.2026)
+    try { require('child_process').execFileSync('python3', ['-B', path.join(ROOT, 'source/kartinki.py'), '--check'], { stdio: 'pipe' }); }
+    catch (e) { err('source/kartinki.py', String(e.stderr || e.message).trim()); }
   }
   await checkBrowser();
   console.log(`Страниц: ${pages.length} (${pages.join(', ')})`);

@@ -277,6 +277,8 @@
    спойлер как у Медузы – раскрытый текст того же размера, что основной, абзацы с отступом, линии 2 px */
 .art-pg .paper__lead, .art-pg .prose p, .art-pg .prose li, .art-pg .short p, .art-pg .prose details p, .termpop p { font-weight: 450; }
 .art-pg .prose p, .art-pg .prose li { color: #3A3B40; }
+/* плашка «Остались вопросы?» темная: текст в ней светлый, а не цвета основного текста статьи (06.12.2026) */
+.art-pg .prose .botcta p { color: #C9CAD2; }
 .prose details.spoil { border-top-width: 2px; border-bottom-width: 2px; }
 .prose details.spoil .spoil__body p { font-size: 17px; line-height: 1.7; }
 .prose details.spoil .spoil__body > * + * { margin-top: 16px; }
