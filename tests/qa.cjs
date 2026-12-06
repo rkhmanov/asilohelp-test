@@ -364,8 +364,9 @@ async function checkInteractions(browser, base) {
       if (!full.ul || !full.ph) err(F, `карточки услуг в окне айфона 393×745 потеряли содержимое (списки: ${full.ul}, фото не ниже 64 px: ${full.ph})`);
       await p.setViewportSize(was); await p.waitForTimeout(300);
     }
-    const tabHref = await p.evaluate(() => [...document.querySelectorAll('.tabbar-lg a')].map(a => a.getAttribute('href')).find(h => /t\.me/.test(h || '')) || '');
-    if (!/start=site_tabbar_start/.test(tabHref)) err(F, '«Заявка» в нижнем меню не ведет в бота');
+    // с 06.12.2026 последний пункт – «Отзывы» (раньше «Заявка» в бота)
+    const tabHref = await p.evaluate(() => [...document.querySelectorAll('.tabbar-lg a')].map(a => a.getAttribute('href')).find(h => /reviews\.html$/.test(h || '')) || '');
+    if (!tabHref) err(F, 'в нижнем меню нет «Отзывов» (reviews.html)');
     await ctx.close();
   }
   // компьютер
@@ -420,9 +421,9 @@ async function checkInteractions(browser, base) {
 }
 
 (async () => {
-  // «Заявка» в нижнем меню телефона (glass.js) – в главное меню бота
-  for (const m of fs.readFileSync(path.join(ROOT, 'glass.js'), 'utf8').matchAll(/label: "Заявка"[^}]*href: "([^"]+)"/g))
-    if (!/_start$/.test(m[1])) err('glass.js', `«Заявка» в нижнем меню ведет не в главное меню бота: ${m[1]}`);
+  // «Отзывы» в нижнем меню телефона (glass.js) – на страницу отзывов, не в бота (Саша, 06.12.2026)
+  if (!/label: "Отзывы"[^}]*href: home \+ "reviews\.html"/.test(fs.readFileSync(path.join(ROOT, 'glass.js'), 'utf8')))
+    err('glass.js', 'в нижнем меню нет «Отзывов», ведущих на reviews.html');
   if (!pages.length) { console.error('Нет страниц для проверки'); process.exit(1); }
   pages.forEach(checkStatic);
   if (!ONLY) checkNotionFiles();

@@ -35,6 +35,7 @@ const icons = {
   route: svg("M12 21s6.5-5.6 6.5-11a6.5 6.5 0 0 0-13 0c0 5.4 6.5 11 6.5 11z", "M12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"),
   grid: svg("M4 4h7v7H4z", "M13 4h7v7h-7z", "M4 13h7v7H4z", "M13 13h7v7h-7z"),
   apply: svg("M21 3 3 10.4l7.2 2.4L12.6 20z", "M10.2 12.8 21 3"),
+  reviews: svg("M12 3.2l2.4 6.3 6.7.3-5.2 4.3 1.7 6.5L12 16.9l-5.6 3.7 1.7-6.5-5.2-4.3 6.7-.3z"),
 };
 
 // Тумблер согласия: связан с настоящим чекбоксом (он остаётся в форме, просто скрыт).
@@ -183,7 +184,7 @@ if (!off) {
   mount((n) => {
     n.className = "tabbar-lg";
     n.addEventListener("click", (e) => {
-      // «Заявка» ведет в бота (Саша, 24.11.2026): открываем Telegram в новой вкладке, сайт остается открытым
+      // ссылки в Telegram открываем в новой вкладке, сайт остается открытым (в меню их сейчас нет, правило на будущее)
       const tg = e.target.closest('a[href^="https://t.me/"]');
       if (tg) { e.preventDefault(); window.open(tg.href, "_blank", "noopener"); return; }
       const a = e.target.closest('a[href^="#"]');
@@ -201,7 +202,8 @@ if (!off) {
         // { value: "us", label: "О нас", icon: icons.us, href: home + "about.html" },
         { value: "news", label: "Статьи", icon: icons.news, href: home + "articles.html" },
         { value: "faq", label: "Вопросы", icon: icons.faq, href: faqHref },
-        { value: "apply", label: "Заявка", icon: icons.apply, href: "https://t.me/ASILOhelperBot?start=site_tabbar_start" },
+        // вместо «Заявки» (в бота) – «Отзывы» (Саша, 06.12.2026)
+        { value: "reviews", label: "Отзывы", icon: icons.reviews, href: home + "reviews.html" },
       ],
     }));
 }

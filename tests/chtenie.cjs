@@ -93,7 +93,7 @@ async function botClick(browser, o) {
     { name: 'статья, подвал (телефон)', page: 'articles/' + art, sel: 'footer ' + B, mobile: true, how: 'tap' },
     { name: 'статья, шапка (телефон)', page: 'articles/' + art, sel: '.hdr ' + B, mobile: true, how: 'tap' },
     { name: 'FAQ, шапка (телефон)', page: 'faq.html', sel: '.hdr ' + B, mobile: true, how: 'tap' },
-    { name: 'нижнее меню «Заявка» (телефон)', page: 'articles.html', sel: '.tabbar-lg ' + B, mobile: true, how: 'tap' },
+    // «Заявки» в нижнем меню телефона с 06.12.2026 нет – там «Отзывы» на reviews.html, кнопки бота в нем нет
   ];
   for (const c of cases) await botClick(browser, c);
 
