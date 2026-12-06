@@ -293,6 +293,20 @@ async function checkArrival(p, base, F) {
 // Поведение главной: стекло подключилось, карточки услуг встают стопкой и ведут в разделы бота, «Мы справимся» – аккордеон,
 // шапка прячется при прокрутке вниз и возвращается вверх, пустая форма показывает ошибки и не уходит.
 async function checkInteractions(browser, base) {
+  // лендинг сопровождения на телефоне: карточки шагов встают стопкой под шапкой, как «Как мы помогаем» на главной (Саша 06.12).
+  // Для этого каждая карточка, кроме последней, должна целиком помещаться в окно айфона (393×745 без панелей браузера).
+  if (pages.includes('support.html')) {
+    const ctx = await browser.newContext({ viewport: { width: 393, height: 745 }, isMobile: true, hasTouch: true });
+    await ctx.route(u => !u.href.startsWith(base) && !/^https:\/\/fonts\./.test(u.href), r => r.abort());
+    const p = await ctx.newPage();
+    await p.goto(base + 'support.html', { waitUntil: 'load' });
+    await p.waitForTimeout(800);
+    const st = await p.evaluate(() => { const z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--z')) || 1; const low = innerHeight / z - 84; const s = [...document.querySelectorAll('.w-step')]; return s.slice(0, -1).map((e, i) => ({ i: i + 1, pos: getComputedStyle(e).position, top: parseFloat(getComputedStyle(e).top), over: Math.round(88 + i * 8 + e.offsetHeight - low) })); });
+    // запас 24 px: на GitHub шрифт шире, чем локально; карточка чуть выше окна уходит верхним краем под шапку
+    const bad = st.filter(x => x.pos !== 'sticky' || x.over > 24);
+    if (st.length !== 8 || bad.length) err('support.html (поведение)', `шаги на телефоне не встают стопкой под шапкой: ${JSON.stringify(bad.length ? bad : st.length)} (over – на сколько px карточка выше окна)`);
+    await ctx.close();
+  }
   if (!pages.includes('index.html')) return;
   const F = 'index.html (поведение)';
   // телефон
