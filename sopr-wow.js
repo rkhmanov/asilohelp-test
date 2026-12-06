@@ -41,7 +41,6 @@
     if (still) words.forEach(function (w) { w.classList.add('is-on'); });
   }
 
-  var pars = $('[data-wow-par]'), gives = document.querySelector('.w-gives');
   var navs = $('.w-case__nav li'), pans = $('.w-case__panels .w-pan');
   var items = $('[data-wow-item]'), bills = $('[data-wow-bill]');
   var steps = $('.w-step');
@@ -77,13 +76,6 @@
       var k = (vh * 0.78 - r.top) / (r.height + vh * 0.3);
       var n = Math.round(Math.max(0, Math.min(1, k)) * words.length);
       for (var i = 0; i < words.length; i++) words[i].classList.toggle('is-on', i < n);
-    }
-    if (gives && !still && wide()) {
-      var g = gives.getBoundingClientRect();
-      if (g.bottom > 0 && g.top < vh) {
-        var d = (g.top + g.height / 2 - vh / 2);
-        pars.forEach(function (p) { p.style.translate = '0 ' + (d * parseFloat(p.getAttribute('data-wow-par'))).toFixed(1) + 'px'; });
-      }
     }
     if (pans.length && wide()) {
       var best = 0, bd = 1e9;

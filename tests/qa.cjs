@@ -305,6 +305,9 @@ async function checkInteractions(browser, base) {
     // запас 24 px: на GitHub шрифт шире, чем локально; карточка чуть выше окна уходит верхним краем под шапку
     const bad = st.filter(x => x.pos !== 'sticky' || x.over > 24);
     if (st.length !== 8 || bad.length) err('support.html (поведение)', `шаги на телефоне не встают стопкой под шапкой: ${JSON.stringify(bad.length ? bad : st.length)} (over – на сколько px карточка выше окна)`);
+    // первый экран (Саша 06.12 вечер): ленты фото между заголовком и подзаголовком, кнопка одна; страница не шире окна (карусель тарифов)
+    const hero = await p.evaluate(() => { const h = document.querySelector('.w-hero'); const y = s => h.querySelector(s).getBoundingClientRect().top; return { links: h.querySelectorAll('a').length, order: y('h1') < y('.w-shelf') && y('.w-shelf') < y('.w-hero__lead'), snake: !!document.querySelector('.w-snake textPath'), tf: document.querySelectorAll('.w-tf').length, wide: document.documentElement.scrollWidth - innerWidth }; });
+    if (hero.links !== 1 || !hero.order || !hero.snake || hero.tf !== 4 || hero.wide > 1) err('support.html (поведение)', `первый экран, лента-змейка или тарифы не на месте: ${JSON.stringify(hero)}`);
     await ctx.close();
   }
   if (!pages.includes('index.html')) return;
