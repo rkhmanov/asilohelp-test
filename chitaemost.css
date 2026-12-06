@@ -371,13 +371,14 @@
 
 /* «Оцените шансы на успех» в статье – тот же блок, что на главной (Саша 03.12.2026), компактнее, без смены дизайна:
    компьютер – фото слева выступает сверху и снизу, текст справа; телефон – как на главной: фото сверху, текст ниже */
-.prose .dark--art { display: grid; grid-template-columns: 40% 1fr; min-height: 0; margin: 56px 0 40px; overflow: visible; border-radius: 48px 16px 16px 16px; }
-.prose .dark--art .dark__art { position: relative; overflow: visible; transform: none; }
-.prose .dark--art .dark__photo { left: 22%; top: -18px; width: 58%; height: calc(100% + 36px); max-height: 330px; border-radius: 16px; transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0,0,0,.4); }
+.prose .dark--art { display: grid; grid-template-columns: 40% 1fr; min-height: 0; margin: 76px 0 72px; overflow: visible; border-radius: 48px 16px 16px 16px; }
+.prose .dark--art .dark__art { position: relative; height: auto; overflow: visible; transform: none; }
+/* фото крупнее и выступает за плашку сверху и снизу поровну, как на главной (Саша 06.12.2026) */
+.prose .dark--art .dark__photo { left: 10%; top: -40px; width: 80%; height: calc(100% + 80px); max-height: none; border-radius: 16px; transform: rotate(3deg); box-shadow: 0 30px 60px rgba(0,0,0,.4); }
 .prose .dark--art .chip { height: 40px; padding: 0 12px 0 7px; gap: 8px; font-size: 11.5px; border-radius: 14px; box-shadow: 0 12px 28px rgba(0,0,0,.3); }
 .prose .dark--art .chip img { width: 26px; height: 26px; }
-.prose .dark--art .chip--1 { left: 64%; top: 34px; } .prose .dark--art .chip--2 { left: 4%; top: 42%; } .prose .dark--art .chip--3 { left: 52%; top: auto; bottom: 30px; }
-.prose .dark--art .dark__text { padding: 26px 34px 0 8px; }
+.prose .dark--art .chip--1 { left: 68%; top: 30px; } .prose .dark--art .chip--2 { left: -2%; top: 44%; } .prose .dark--art .chip--3 { left: 50%; top: auto; bottom: 24px; }
+.prose .dark--art .dark__text { padding: 26px 34px 0 14px; }
 .prose .dark--art .pill-dark { display: inline-flex; align-items: center; height: 30px; padding: 0 16px 2px; font-size: 17px; line-height: 1; color: #C3C5CE; }
 .prose .dark--art h3 { margin: 12px 0 0; color: #fff; font-family: 'Unbounded', sans-serif; font-weight: 600; font-size: 28px; line-height: 1.1; letter-spacing: -.05em; }
 .art-pg .prose .dark--art .dark__text > p { margin-top: 12px; font-size: 14.5px; line-height: 1.5; color: #C3C5CE; max-width: none; }
@@ -389,14 +390,17 @@
 .prose .dark--art .price s { font-size: 40px; }
 .prose .dark--art .btn--white { height: 52px; padding: 6px 6px 6px 24px; font-size: 15px; text-decoration: none; color: var(--ink); }
 .prose .dark--art .btn--white img { width: 40px; height: 40px; }
+/* узкая колонка статьи (601–1180): кнопка без кружка со стрелкой, иначе «бесплатно» наезжает на «Записаться» */
+@media (min-width: 601px) and (max-width: 1180px) { .prose .dark--art .btn--white { padding: 0 22px; } .prose .dark--art .btn--white img { display: none; } }
 @media (max-width: 600px) {
   /* как блок на главной на телефоне, только в колонке статьи */
-  .prose .dark--art { display: block; margin-top: 48px; border-radius: 40px 16px 16px 16px; }
+  .prose .dark--art { display: block; margin-top: 68px; border-radius: 40px 16px 16px 16px; }
   .prose .dark--art .dark__art { position: absolute; inset: 0; }
-  .prose .dark--art .dark__photo { left: 50%; top: -20px; width: 200px; height: 248px; max-height: none; margin-left: -100px; }
+  /* фото крупнее (Саша 06.12.2026): 240×300, выступает на 40 сверху; снизу ему не выйти – под ним текст */
+  .prose .dark--art .dark__photo { left: 50%; top: -40px; width: 240px; height: 300px; max-height: none; margin-left: -120px; }
   .prose .dark--art .chip { height: 38px; font-size: 11px; }
-  .prose .dark--art .chip--1 { left: auto; right: 6px; top: 20px; } .prose .dark--art .chip--2 { left: 6px; top: 98px; } .prose .dark--art .chip--3 { left: auto; right: 12px; top: 176px; bottom: auto; }
-  .prose .dark--art .dark__text { position: relative; padding: 248px 20px 0; }
+  .prose .dark--art .chip--1 { left: auto; right: 6px; top: 20px; } .prose .dark--art .chip--2 { left: 6px; top: 98px; } .prose .dark--art .chip--3 { left: auto; right: 12px; top: 192px; bottom: auto; }
+  .prose .dark--art .dark__text { position: relative; padding: 280px 20px 0; }
   .prose .dark--art .pill-dark { display: none; }
   .prose .dark--art h3 { margin: 0; font-size: 24px; }
   .prose .dark--art .facts { display: grid; grid-template-columns: auto auto auto; justify-content: space-between; }
