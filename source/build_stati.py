@@ -64,7 +64,8 @@ def og_tags(og):
             f'\n<meta property="og:image" content="{img}">\n<meta property="og:image:width" content="1200">'
             f'\n<meta property="og:image:height" content="630">\n<meta property="og:image:alt" content="{html.escape(og.get("alt", ""))}">'
             f'\n<meta name="twitter:card" content="summary_large_image">\n<meta name="twitter:title" content="{t}">'
-            f'\n<meta name="twitter:description" content="{d}">\n<meta name="twitter:image" content="{img}">')
+            f'\n<meta name="twitter:description" content="{d}">\n<meta name="twitter:image" content="{img}">'
+            + (f'\n<meta property="article:published_time" content="{og["pub"]}">\n<meta property="article:modified_time" content="{og["upd"]}">' if og.get("pub") else ""))
 
 
 def og_image(a):
@@ -178,7 +179,7 @@ def parse(path):
     meta["metka"] = meta.get("metka") or path.stem
     meta["body"] = m.group(2)
     meta["order"] = int(meta.get("order") or 99)
-    for k in ("title", "cat", "img", "lead"):
+    for k in ("title", "cat", "img", "lead", "opublikovano"):
         if not meta.get(k):
             sys.exit(f"{path.name}: нет поля {k}")
     if meta["cat"] not in CATS:
@@ -188,7 +189,27 @@ def parse(path):
     meta["pos_attr"] = f' style="object-position:{html.escape(meta["pos"])}"' if meta.get("pos") else ""
     words = len(re.findall(r"\w+", meta["body"]))
     meta["min"] = max(2, round(words / 180))
+    # даты: opublikovano обязательна (статьи со старта сайта – дата из базы знаний Notion, Саша 06.12.2026),
+    # obnovleno без поля – 23.11.2026 (запуск раздела) или дата публикации, если она позже
+    meta["pub_iso"] = iso(meta["opublikovano"], meta)
+    meta["obnovleno"] = meta.get("obnovleno") or (TODAY if iso(TODAY, meta) > meta["pub_iso"] else meta["opublikovano"])
+    meta["upd_iso"] = iso(meta["obnovleno"], meta)
     return meta
+
+
+MESYACY = ["января", "февраля", "марта", "апреля", "мая", "июня", "июля", "августа", "сентября", "октября", "ноября", "декабря"]
+
+
+def data_ru(d):
+    """2024-09-11 → 11 сентября 2024"""
+    y, m, dd = d.split("-")
+    return f"{int(dd)} {MESYACY[int(m) - 1]} {y}"
+
+
+def data_html(a, cls=""):
+    """«11 сентября 2024» в <time> – видимая дата публикации (карточки, список, статья)."""
+    c = f' class="{cls}"' if cls else ""
+    return f'<time{c} datetime="{a["pub_iso"]}">{data_ru(a["pub_iso"])}</time>'
 
 
 def slugify_h(text, used):
@@ -315,7 +336,7 @@ def blk_chitaite(arg, body, ctx):
     if not x:
         sys.exit(f"{ctx['a']['slug']}.md: «Читайте также» ведет на несуществующую статью «{arg}»")
     return (f'<a class="also" href="{ctx["pre"]}articles/{x["slug"]}.html"><span class="also__img"><img src="{ctx["pre"]}img/{x["img"]}" alt="" loading="lazy"{x["pos_attr"]}></span>'
-            f'<span class="also__t"><small>Читайте также</small><b>{html.escape(x["title"])}</b><span>{html.escape(x["cat"])} · {x["min"]} мин чтения</span></span><i aria-hidden="true">→</i></a>')
+            f'<span class="also__t"><small>Читайте также</small><b>{html.escape(x["title"])}</b><span>{html.escape(x["cat"])} · {data_html(x)} · {x["min"]} мин чтения</span></span><i aria-hidden="true">→</i></a>')
 
 
 def blk_bot(arg, body, ctx):
@@ -475,7 +496,7 @@ def card(a, pre, wide=False, extra=""):
     return (f'<a class="{cls}" href="{pre}articles/{a["slug"]}.html" data-cat="{html.escape(a["cat"])}" data-reveal>'
             f'<div class="card__img"><img src="{pre}img/{a["img"]}" alt="" loading="lazy"{a["pos_attr"]}><span class="chip">{html.escape(a["cat"])}</span></div>'
             f'<div class="card__body"><h3>{html.escape(a["short"] if not wide else a["title"])}</h3>'
-            f'<p>{html.escape(a["lead"])}</p><small>{a["min"]} мин чтения</small></div></a>')
+            f'<p>{html.escape(a["lead"])}</p><small>{data_html(a)} · {a["min"]} мин чтения</small></div></a>')
 
 
 # Оговорку «Текст – общая информация, а не юридическая консультация…» в конце статьи убрали (Саша, 30.11.2026):
@@ -574,7 +595,7 @@ def article_page(a, arts):
     toc_html = "".join(f'<a href="#{i}">{html.escape(t)}</a>' for i, t in toc)
     # Разметка для поиска. Адреса сразу боевые (тест закрыт от поисковиков): перенос их не трогает.
     url = f"{SITE_URL}/articles/{a['slug']}"
-    izmeneno, opublikovano = iso(a.get("obnovleno") or TODAY, a), iso(a.get("opublikovano") or TODAY, a)
+    izmeneno, opublikovano = a["upd_iso"], a["pub_iso"]
     if opublikovano > izmeneno:
         sys.exit(f"{a['slug']}.md: opublikovano ({opublikovano}) позже obnovleno ({izmeneno}) – допишите или поправьте obnovleno")
     ld = {"@context": "https://schema.org", "@type": "Article", "headline": a["title"], "description": a.get("seo_desc") or a["lead"],
@@ -598,9 +619,11 @@ def article_page(a, arts):
     jsonld = terms_js + f'<script type="application/ld+json">{ld_json(ld)}</script>\n<script type="application/ld+json">{ld_json(ld_crumbs)}</script>' + (
         f'\n<script type="application/ld+json">{ld_json(ld_faq)}</script>' if ld_faq else "")
     # seo_title / seo_desc – короче для выдачи Google (title ≤ 60, description ≤ 160); H1 и разметка остаются полными
+    # дата публикации видна под заголовком; «обновлено» – только если статью правили позже (Саша, 06.12.2026)
+    upd = (f'<span>Обновлено <time datetime="{izmeneno}">{data_ru(izmeneno)}</time></span>' if izmeneno != opublikovano else "")
     og_img = og_image(a)
     og = {"title": a.get("seo_title") or a["title"], "desc": a.get("seo_desc") or a["lead"], "img": og_img,
-          "url": f"articles/{a['slug']}.html", "alt": (foto_parts(a) or [""])[0]} if og_img else None
+          "url": f"articles/{a['slug']}.html", "alt": (foto_parts(a) or [""])[0], "pub": opublikovano, "upd": izmeneno} if og_img else None
     # «Оценить шансы» в шапке статьи – своя метка у каждой статьи, сразу в оценку шансов (Саша, 04.12.2026)
     return head(a.get("seo_title") or a["title"], a.get("seo_desc") or a["lead"], pre, "news", og).replace("start=site_statya_header_", f"start=site_{place}_header_") + f"""
 <div class="progress" aria-hidden="true"></div>
@@ -612,7 +635,7 @@ def article_page(a, arts):
         {paper_img(a, pre)}
         <header class="paper__head">
           <h1>{html.escape(a['title'])}</h1>
-          <div class="meta"><span>{a['min']} мин чтения</span><span>Обновлено: {html.escape(a.get('obnovleno') or TODAY)}</span></div>
+          <div class="meta"><span>{data_html(a)}</span>{upd}<span>{a['min']} мин чтения</span></div>
           <p class="paper__lead">{html.escape(a['lead'])}</p>
           <div class="share share--ico"><button type="button" data-share aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" data-copy aria-label="Скопировать ссылку" title="Скопировать ссылку"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><a href="https://t.me/share/url?url=https%3A%2F%2Fasilohelp.com%2Farticles%2F{a['slug']}" target="_blank" rel="noopener" aria-label="Отправить в Telegram" title="Отправить в Telegram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.9 13 2.3 11.6c-1-.3-1-1 .2-1.5L20.5 3.2c.8-.3 1.6.2 1.4 1.2z"/></svg></a></div>
         </header>
@@ -667,7 +690,7 @@ def list_page(arts):
     must = [by[s] for s in MUST if s in by] or arts[1:4]
     cats = [c for c in CATS if any(a["cat"] == c for a in arts)]
     must_html = "".join(
-        f'<a href="articles/{a["slug"]}.html"><span class="n"><b>{i:02d}</b>{html.escape(a["cat"])}</span><strong>{html.escape(a["short"])}</strong><span>{a["min"]} мин чтения</span></a>'
+        f'<a href="articles/{a["slug"]}.html"><span class="n"><b>{i:02d}</b>{html.escape(a["cat"])}</span><strong>{html.escape(a["short"])}</strong><span>{data_html(a)} · {a["min"]} мин</span></a>'
         for i, a in enumerate(must, 1))
     # Figma 5120:2863 (Саша, 27.11.2026): большие карточки чередуются – слева, справа, слева;
     # между ними ряды из трех, последние две статьи – по половине ряда (сетка в chitaemost.css)
@@ -711,7 +734,7 @@ def list_page(arts):
           <h2>{html.escape(lead['title'])}</h2>
           <p>{html.escape(lead['lead'])}</p>
           <span class="feat__go">Читать гайд <i aria-hidden="true">↗</i></span>
-          <span class="feat__meta">{lead['min']} мин · обновлено {TODAY} · автор: команда asilohelp</span>
+          <span class="feat__meta">{data_html(lead)} · {lead['min']} мин · автор: команда asilohelp</span>
         </div>
         <div class="feat__img"><img src="img/{lead['img']}" alt=""{lead['pos_attr']}></div>
       </a>
