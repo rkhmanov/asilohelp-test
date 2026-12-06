@@ -376,10 +376,13 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
   .w-gives__cards { margin-top: 36px; display: grid; gap: 12px; }
   .w-fact, .w-fact--ph { position: static; width: auto; transform: rotate(calc(var(--r) / 4)); padding: 18px 20px 20px; translate: none !important; }
   .w-fact--ph { padding: 10px 10px 14px; } .w-fact--ph img { height: 190px; }
-  .w-say { padding: 80px 0 72px; } .w-say__in { width: auto; } .w-say p { font-size: 22px; line-height: 1.32; } .w-say p + p { margin-top: 32px; }
+  .w-say { padding: 80px 0 72px; } .w-say__in { width: auto; margin-inline: 20px; } .w-say p { font-size: 22px; line-height: 1.32; } .w-say p + p { margin-top: 32px; }
   .w-prog { padding: 64px 0 56px; } .w-prog__two { flex-direction: column; gap: 8px; margin-top: 28px; } .w-prog__two a { width: auto; font-size: 16px; padding: 18px 20px; }
   .w-prog__list { margin-top: 28px; gap: 12px; }
   .w-step, .w-step.is-sticky { position: relative; top: auto; display: block; padding: 26px 20px 28px; border-radius: 24px; box-shadow: none; min-height: 0; }
+  /* стопка на телефоне: карточка замирает, когда показала свой низ, следующая наезжает сверху (sopr-wow.js ставит --stk) */
+  .w-step.is-stack { position: sticky; top: var(--stk, auto); }
+  .w-step.is-stack ~ .w-step { box-shadow: 0 -14px 34px -6px rgba(20,20,31,.34); }
   .w-step h3 { font-size: 26px; line-height: 1.1; margin-top: 14px; } .w-step__d { font-size: 16px; margin-top: 16px; } .w-step__ul li { font-size: 16px; padding: 11px 0; } .w-step__lbl { margin-top: 22px; }
   .w-pol figcaption { font-size: 20px; }
   .w-s1 { min-height: 0; margin-top: 28px; padding-bottom: 6px; } .w-s1 .w-pol { position: relative; width: 78%; } .w-s1 .w-pol img { height: 170px; }

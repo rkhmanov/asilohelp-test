@@ -46,11 +46,27 @@
   var items = $('[data-wow-item]'), bills = $('[data-wow-bill]');
   var steps = $('.w-step');
 
-  // липкая стопка шагов – только если карточка целиком помещается в окно
+  // липкая стопка шагов. Компьютер: карточка прилипает под шапкой, только если целиком помещается в окно.
+  // Телефон и планшет: карточки выше окна, поэтому каждая доезжает до своего низа, замирает, и следующая наезжает на нее.
+  // Высоту окна берем со спрятанными панелями браузера (100lvh), чтобы стопка не прыгала, когда панели уезжают.
+  var probe = document.createElement('div');
+  probe.style.cssText = 'position:fixed;left:0;top:0;width:0;height:100lvh;visibility:hidden;pointer-events:none';
+  document.body.appendChild(probe);
   function fit() {
     var z = parseFloat(getComputedStyle(root).getPropertyValue('--z')) || 1;
-    var vh = innerHeight / z;
-    steps.forEach(function (s, i) { s.classList.toggle('is-sticky', wide() && s.offsetHeight + 96 + i * 10 + 16 <= vh); });
+    if (wide()) {
+      var vh = innerHeight / z;
+      steps.forEach(function (s, i) { s.classList.remove('is-stack'); s.style.removeProperty('--stk'); s.classList.toggle('is-sticky', s.offsetHeight + 96 + i * 10 + 16 <= vh); });
+      return;
+    }
+    var low = (probe.offsetHeight || innerHeight) / z - (innerWidth <= 480 ? 84 : 16), last = steps.length - 1;
+    // включаем только целиком: все карточки, кроме последней, должны быть выше свободной части окна
+    var on = !still && steps.length > 1 && steps.every(function (s, i) { return i === last || s.offsetHeight + 88 > low; });
+    steps.forEach(function (s, i) {
+      s.classList.remove('is-sticky');
+      s.classList.toggle('is-stack', on && i !== last);
+      if (on && i !== last) s.style.setProperty('--stk', Math.round(low - s.offsetHeight) + 'px'); else s.style.removeProperty('--stk');
+    });
   }
 
   var tick = false;
@@ -83,5 +99,6 @@
   addEventListener('scroll', onScroll, { passive: true });
   addEventListener('resize', function () { fit(); onScroll(); });
   addEventListener('load', function () { fit(); frame(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
   fit(); frame();
 })();
