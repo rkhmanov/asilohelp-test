@@ -290,7 +290,7 @@ async function checkArrival(p, base, F) {
   }
 }
 
-// Поведение главной: стекло подключилось, карточки услуг на телефоне ведут на страницы услуг, «Мы справимся» – аккордеон,
+// Поведение главной: стекло подключилось, карточки услуг встают стопкой и ведут в разделы бота, «Мы справимся» – аккордеон,
 // шапка прячется при прокрутке вниз и возвращается вверх, пустая форма показывает ошибки и не уходит.
 async function checkInteractions(browser, base) {
   if (!pages.includes('index.html')) return;
@@ -328,14 +328,15 @@ async function checkInteractions(browser, base) {
         if (!(await p.evaluate(() => document.querySelector('[data-qa-flip="m"]').classList.contains('is-flipped')))) err(F, 'карточка отзыва на телефоне не переворачивается нажатием');
       }
     }
-    // карточка услуги на телефоне открывает раздел бота в новой вкладке и не раскрывается (Саша 24.11, 26.11)
-    const card = p.locator('.flip').first();
-    await card.scrollIntoViewIfNeeded();
-    await p.evaluate(() => { window.__opened = []; window.open = (u) => { window.__opened.push(String(u)); return null; }; });
-    await card.tap({ position: { x: 40, y: 40 }, force: true });
-    await p.waitForTimeout(300);
-    const opened = await p.evaluate(() => window.__opened);
-    if (!opened.some(u => /start=site_help_consult$/.test(u))) err(F, `карточка услуги на телефоне не открывает раздел бота (открыто: ${opened.join(', ') || 'ничего'})`);
+    // «Как мы помогаем» стопкой (Саша 06.12): три карточки, в каждой одна кнопка в свой раздел бота;
+    // когда доехали до третьей, от первых двух остаются полоски с заголовком и кнопкой (88 и 152 px от верха окна)
+    {
+      const hrefs = await p.evaluate(() => [...document.querySelectorAll('.stk__card')].map(c => [...c.querySelectorAll('a[href]')].map(a => a.getAttribute('href'))));
+      const want = ['consult', 'caseinfo', 'soprinfo'];
+      if (hrefs.length !== 3 || hrefs.some((h, i) => h.length !== 1 || !h[0].endsWith('start=site_help_' + want[i]))) err(F, `карточки услуг: в каждой должна быть одна кнопка в свой раздел бота (сейчас: ${JSON.stringify(hrefs)})`);
+      const tops = await p.evaluate(async () => { const c = [...document.querySelectorAll('.stk__card')]; c[2].scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -260, behavior: 'instant' }); await new Promise(r => setTimeout(r, 400)); return c.map(x => Math.round(x.getBoundingClientRect().top)); });
+      if (tops[0] !== 88 || tops[1] !== 152) err(F, `карточки услуг на телефоне не встают стопкой (верх карточек: ${tops.join(', ')})`);
+    }
     const tabHref = await p.evaluate(() => [...document.querySelectorAll('.tabbar-lg a')].map(a => a.getAttribute('href')).find(h => /t\.me/.test(h || '')) || '');
     if (!/start=site_tabbar_start/.test(tabHref)) err(F, '«Заявка» в нижнем меню не ведет в бота');
     await ctx.close();
