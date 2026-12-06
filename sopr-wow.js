@@ -55,7 +55,8 @@
     var z = parseFloat(getComputedStyle(root).getPropertyValue('--z')) || 1;
     if (wide()) {
       var vh = innerHeight / z;
-      steps.forEach(function (s, i) { s.classList.remove('is-stack'); s.style.removeProperty('--stk'); s.classList.toggle('is-sticky', s.offsetHeight + 96 + i * 10 + 16 <= vh); });
+      steps.forEach(function (s, i) { s.classList.remove('is-stack'); var on = !still && s.offsetHeight + 96 + 16 <= vh; s.classList.toggle('is-sticky', on);
+        if (on) s.style.setProperty('--stk', Math.round(Math.min(96 + i * 64, vh - 16 - s.offsetHeight)) + 'px'); else s.style.removeProperty('--stk'); });
       return;
     }
     var low = (probe.offsetHeight || innerHeight) / z - (innerWidth <= 480 ? 84 : 16), last = steps.length - 1;
