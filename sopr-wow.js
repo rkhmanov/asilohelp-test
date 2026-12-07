@@ -55,10 +55,21 @@
     var z = parseFloat(getComputedStyle(root).getPropertyValue('--z')) || 1;
     if (wide()) {
       var vh = innerHeight / z;
-      steps.forEach(function (s, i) { s.classList.remove('is-stack'); var on = !still && s.offsetHeight + 96 + 16 <= vh; s.classList.toggle('is-sticky', on);
-        if (on) s.style.setProperty('--stk', Math.round(Math.min(96 + i * 64, vh - 16 - s.offsetHeight)) + 'px'); else s.style.removeProperty('--stk'); });
+      // лесенка с ровным шагом: k-я прилипающая карточка встает на 96 + 64k. Когда карточка под своими полосками
+      // не помещается в окно, вся лесенка плавно уезжает вверх (ladder), шаг между полосками остается 64.
+      lad = [];
+      steps.forEach(function (s) { s.classList.remove('is-stack', 'is-sticky'); s.style.removeProperty('--stk'); });
+      var lt = lst ? lst.offsetTop : 0;
+      steps.forEach(function (s) {
+        var h = s.offsetHeight; if (still || h + 96 + 16 > vh) return;
+        var base = 96 + lad.length * 64;
+        lad.push({ s: s, base: base, need: Math.max(0, base + h + 16 - vh), nat: s.offsetTop - lt });
+      });
+      lad.forEach(function (c) { c.s.classList.add('is-sticky'); });
+      ladder();
       return;
     }
+    lad = [];
     var low = (probe.offsetHeight || innerHeight) / z - (innerWidth <= 480 ? 84 : 16), last = steps.length - 1;
     steps.forEach(function (s, i) {
       var on = !still && i !== last;
@@ -68,10 +79,20 @@
     });
   }
 
+  var lad = [], lst = steps.length ? steps[0].parentNode : null;
+  function ladder() {
+    if (!lad.length || !lst) return;
+    var z = parseFloat(getComputedStyle(root).getPropertyValue('--z')) || 1, vh = innerHeight / z;
+    var r = lst.getBoundingClientRect(), zr = lst.offsetHeight ? r.height / lst.offsetHeight : 1, top = r.top / (zr || 1), S = 0;
+    lad.forEach(function (c) { if (!c.need) return; var k = (vh - (top + c.nat)) / (vh - (c.base - c.need)); S = Math.max(S, c.need * Math.max(0, Math.min(1, k))); });
+    lad.forEach(function (c) { c.s.style.setProperty('--stk', (c.base - S).toFixed(1) + 'px'); });
+  }
+
   var tick = false;
   function frame() {
     tick = false;
     var vh = innerHeight;
+    if (wide()) ladder();
     if (words.length && !still) {
       var r = fill.getBoundingClientRect();
       var k = (vh * 0.78 - r.top) / (r.height + vh * 0.3);
