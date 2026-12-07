@@ -43,14 +43,14 @@
 
 
 /* лента-змейка из фирменного стиля: позади листа первого экрана и заголовка следующего блока */
-.w-snake { position: relative; z-index: 0; height: 400px; margin: -150px 0 -170px; overflow: hidden; pointer-events: none; }
+.w-snake { position: absolute; left: 0; right: 0; top: 90px; height: 760px; z-index: 0; overflow: hidden; pointer-events: none; }
+.w-hero > .w-wrap, .w-hero > .w-shelf { position: relative; z-index: 1; }
 .w-snake svg { display: block; width: 100%; height: 100%; }
 .w-snake text { font-family: 'Unbounded', system-ui, sans-serif; font-weight: 500; font-size: 17px; letter-spacing: .01em; fill: #fff; dominant-baseline: middle; }
 .w-snake__sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; list-style: none; }
-.w-way { z-index: 1; }
 
 /* 2 · большой путь */
-.w-way { padding: 190px 0 120px; }
+.w-way { padding: 150px 0 120px; }
 .w-way .w-h2 { font-size: 72px; }
 .w-way__col { width: 760px; margin: 96px auto 0; }
 .w-way__lbl { font-size: 15px; color: var(--on-dark-2); }
@@ -67,17 +67,6 @@
 .w-way__end b { display: block; font-weight: 450; color: #fff; }
 
 /* 3 · один путь, две карточки (вторая наезжает на первую) */
-.w-cmp { padding: 40px 0 150px; }
-.w-cmp .w-h2 { font-size: 44px; }
-.w-cmp__stack { margin: 56px auto 0; width: 1100px; }
-.w-cmp__card { position: sticky; top: 104px; border-radius: 32px; padding: 48px; display: grid; grid-template-columns: 1fr 520px; gap: 48px; align-items: center; background: var(--dark-2); min-height: 500px; }
-.w-cmp__card + .w-cmp__card { margin-top: 120px; background: var(--accent); top: 122px; box-shadow: 0 -24px 60px -20px rgba(0,0,0,.5); }
-.w-cmp__card h3 { font-weight: 500; font-size: 28px; letter-spacing: -.03em; }
-.w-cmp__card ol { margin-top: 28px; list-style: none; counter-reset: c; }
-.w-cmp__card li { counter-increment: c; display: flex; gap: 16px; align-items: baseline; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,.14); font-size: 17px; line-height: 1.35; color: #D9DAE0; }
-.w-cmp__card + .w-cmp__card li { color: #fff; border-color: rgba(255,255,255,.25); padding: 8px 0; }
-.w-cmp__card li::before { content: counter(c, decimal-leading-zero); font-family: 'Unbounded', sans-serif; font-size: 11px; opacity: .6; flex: none; width: 20px; }
-.w-cmp__card img { width: 520px; height: 380px; object-fit: cover; border-radius: 20px; }
 
 /* 4 · что дает защита: плавающие карточки вокруг заголовка */
 
@@ -91,22 +80,20 @@
 
 /* 2 · девять шагов: карточки складываются стопкой, у каждой свой цвет и свой прием из презентации */
 .w-prog { padding: 130px 0 120px; }
-.w-prog .w-h2 { font-size: 88px; }
-.w-prog__two { margin: 44px auto 0; display: flex; justify-content: center; gap: 12px; }
-.w-prog__two a { width: 380px; border-radius: 20px; padding: 22px 24px; font-size: 18px; line-height: 1.35; background: #fff; color: var(--ink); font-family: 'Montserrat', sans-serif; font-weight: 500; transition: transform .2s; }
-.w-prog__two a + a { background: var(--accent); color: #fff; }
-.w-prog__two a:hover { transform: translateY(-3px); }
+.w-prog .w-h2 { font-size: 64px; }
 .w-prog__list { margin-top: 56px; display: grid; gap: 24px; }
 .w-step { --bg: var(--dark-2); --fg: #fff; --sub: #C9CAD1; --mut: var(--on-dark-2); --line: rgba(255,255,255,.14); --soft: rgba(255,255,255,.07);
-  position: relative; background: var(--bg); color: var(--fg); border-radius: 32px; padding: 44px 48px 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 72px;
+  position: relative; background: var(--bg); color: var(--fg); border-radius: 32px; padding: 0 48px 44px; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 72px;
   box-shadow: 0 -20px 50px -24px rgba(0,0,0,.55); border: 1px solid rgba(255,255,255,.06); }
 .w-step--light { --fg: var(--ink); --sub: #3A3B40; --mut: #777880; --line: rgba(37,38,42,.14); --soft: rgba(37,38,42,.06); border-color: transparent; }
 .w-step--red { --bg: var(--accent); --sub: #F8E4E7; --mut: #EFC6CC; --line: rgba(255,255,255,.28); --soft: rgba(255,255,255,.12); border-color: transparent; }
 .w-step--1 { --bg: #FCFBF8; } .w-step--2 { --bg: #F6DADF; } .w-step--4 { --bg: #fff; } .w-step--6 { --bg: #F4F4F5; } .w-step--8 { --bg: #F6DADF; }
-.w-step.is-sticky { position: sticky; top: calc(96px + var(--i) * 10px); }
+.w-step.is-sticky { position: sticky; top: var(--stk, 96px); }
+.w-step__hd { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; gap: 20px; height: 64px; border-bottom: 1px solid var(--line); }
+.w-step__hd h3 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .w-step > * { min-width: 0; }
-.w-step__n { display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--fg); }
-.w-step h3 { margin-top: 18px; font-weight: 500; font-size: 46px; line-height: 1.05; letter-spacing: -.045em; }
+.w-step__n { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); font-size: 13px; color: var(--fg); }
+.w-step h3 { font-weight: 500; font-size: 26px; line-height: 1.2; letter-spacing: -.04em; }
 .w-step .w-tag { margin-top: 18px; background: var(--fg); color: var(--bg); }
 .w-step--5 .w-tag { color: var(--ink); }
 .w-step__d { margin-top: 22px; font-size: 17px; line-height: 1.5; color: var(--sub); max-width: 520px; }
@@ -162,6 +149,7 @@
 .w-step--4 { display: block; padding-bottom: 56px; }
 .w-s4__top { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: end; }
 .w-s4__top .w-step__d { margin-top: 0; }
+.w-s4__top, .w-s7__top { display: block !important; } .w-s4__top > div:first-child, .w-s7__top > div:first-child { display: none; } .w-s4__top .w-step__d, .w-s7__top .w-step__d { max-width: 820px; }
 .w-case__grid { margin-top: 64px; display: grid; grid-template-columns: 460px 1fr; gap: 72px; align-items: start; }
 .w-case__nav { position: sticky; top: calc(var(--vh) / 2 - 190px); list-style: none; }
 .w-case__nav li { padding: 18px 0; border-bottom: 1px solid #E3E2DD; opacity: .32; transition: opacity .3s; }
@@ -193,7 +181,7 @@
 .w-pan--paper q, .w-pan--paper small { color: var(--ink); } .w-pan--paper small i { background: var(--accent); color: #fff; }
 
 /* шаг 5 */
-.w-step--5 { display: flex; flex-direction: column; justify-content: space-between; gap: 40px; min-height: 600px; padding-bottom: 36px; overflow: hidden; --bg: #1B1C20; }
+.w-step--5 { display: flex; flex-direction: column; justify-content: space-between; gap: 28px; min-height: 600px; padding-bottom: 36px; overflow: hidden; --bg: #1B1C20; }
 .w-s5__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .w-step--5::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(27,28,32,.9) 0%, rgba(27,28,32,.55) 55%, rgba(27,28,32,.25) 100%), linear-gradient(180deg, rgba(27,28,32,0) 40%, rgba(27,28,32,.8) 66%, rgba(27,28,32,.97) 100%); }
 .w-step--5 > * { position: relative; z-index: 1; } .w-step--5 > .w-s5__bg { position: absolute; z-index: 0; }
@@ -345,7 +333,6 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
 @media (max-width: 1099px) {
   .w-sheet { border-radius: 28px; margin: 0 6px; }
   .w-h2, .w-way .w-h2, .w-prog .w-h2 { font-size: 30px; line-height: 1.12; }
-  .w-cmp .w-h2 { font-size: 24px; position: static; }
   .w-sub { font-size: 16px; }
   .w-btn { height: 52px; padding: 0 22px; font-size: 14px; }
   .w-hero { padding: 112px 0 44px; border-radius: 0 0 28px 28px; }
@@ -354,22 +341,18 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
   .w-hero__lead { font-size: 16px; line-height: 1.45; }
   .w-hero__row { margin-top: 24px; gap: 8px; } .w-hero__row .w-btn { width: 100%; justify-content: center; }
   .w-shelf { margin-top: 28px; padding-bottom: 26px; } .w-shelf figure, .w-shelf img { width: 220px; } .w-shelf img { height: 150px; } .w-shelf figcaption { font-size: 12px; }
-  .w-snake { height: 220px; margin: -80px 0 -84px; } .w-snake text { font-size: 30px; }
-  .w-way { padding: 96px 0 64px; } .w-way__col { width: auto; margin-top: 48px; }
+  .w-snake { top: 20px; height: 620px; } .w-snake svg { width: 250%; margin-left: -60%; } .w-snake text { font-size: 15px; }
+  .w-way { padding: 72px 0 64px; } .w-way__col { width: auto; margin-top: 48px; }
   .w-way__bar { font-size: 15px; min-height: 60px; padding: 10px 10px 10px 18px; border-radius: 16px; } .w-way__bar i { width: 40px; height: 40px; }
   .w-way__note, .w-way__end { font-size: 17px; } .w-way__list { margin-top: 56px; } .w-way__list li { font-size: 21px; line-height: 1.4; } .w-way__end { margin-top: 44px; }
-  .w-cmp { padding: 16px 0 72px; } .w-cmp__stack { width: auto; margin-top: 28px; }
-  .w-cmp__card, .w-cmp__card + .w-cmp__card { position: static; grid-template-columns: 1fr; gap: 24px; padding: 24px 20px; border-radius: 24px; min-height: 0; margin-top: 0; }
-  .w-cmp__card + .w-cmp__card { margin-top: 12px; } .w-cmp__card h3 { font-size: 20px; } .w-cmp__card ol { margin-top: 16px; } .w-cmp__card li { font-size: 16px; }
-  .w-cmp__card img { width: 100%; height: 210px; border-radius: 16px; }
   .w-say { padding: 80px 0 72px; } .w-say__in { width: auto; margin-inline: 20px; } .w-say p { font-size: 22px; line-height: 1.32; } .w-say p + p { margin-top: 32px; }
-  .w-prog { padding: 64px 0 56px; } .w-prog__two { flex-direction: column; gap: 8px; margin-top: 28px; } .w-prog__two a { width: auto; font-size: 16px; padding: 18px 20px; }
+  .w-prog { padding: 64px 0 56px; }
   .w-prog__list { margin-top: 28px; gap: 12px; }
-  .w-step, .w-step.is-sticky { position: relative; top: auto; display: block; padding: 26px 20px 28px; border-radius: 24px; box-shadow: none; min-height: 0; }
+  .w-step, .w-step.is-sticky { position: relative; top: auto; display: block; padding: 0 20px 28px; border-radius: 24px; box-shadow: none; min-height: 0; }
   /* стопка на телефоне: карточка замирает, когда показала свой низ, следующая наезжает сверху (sopr-wow.js ставит --stk) */
   .w-step.is-stack { position: sticky; top: var(--stk, auto); }
   .w-step.is-stack ~ .w-step { box-shadow: 0 -14px 34px -6px rgba(20,20,31,.34); }
-  .w-step h3 { font-size: 26px; line-height: 1.1; margin-top: 14px; } .w-step__d { font-size: 16px; margin-top: 16px; } .w-step__ul li { font-size: 16px; padding: 11px 0; } .w-step__lbl { margin-top: 22px; }
+  .w-step h3 { font-size: 21px; } .w-step__hd { height: 60px; margin-bottom: 18px; } .w-step__d { font-size: 16px; margin-top: 16px; } .w-step__ul li { font-size: 16px; padding: 11px 0; } .w-step__lbl { margin-top: 22px; }
   .w-pol figcaption { font-size: 20px; }
   .w-s1 { min-height: 0; margin-top: 28px; padding-bottom: 6px; } .w-s1 .w-pol { position: relative; width: 78%; } .w-s1 .w-pol img { height: 170px; }
   .w-slip { position: relative; width: 88%; margin: 10px 0 0 auto; padding: 18px 18px 10px; } .w-slip li { font-size: 14px; }
@@ -385,7 +368,7 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
   .w-pan__m { display: block; font-family: 'Unbounded', sans-serif; font-weight: 500; font-size: 22px; letter-spacing: -.03em; margin-bottom: 10px; } .w-pan__m i { font-style: normal; font-size: 12px; margin-right: 10px; opacity: .8; }
   .w-pan q { font-size: 16px; } .w-pan--paper, .w-pan--dark { padding-top: 320px; }
   .w-doc { width: 220px; height: 280px; margin-left: -110px; top: 28px; padding: 20px 18px; } .w-doc b { font-size: 15px; margin: 10px 0 14px; } .w-doc u { height: 6px; margin-bottom: 8px; } .w-doc s { font-size: 12px; padding: 9px 14px; right: -30px; }
-  .w-step--5 { display: flex; gap: 28px; padding-top: 150px; } .w-step--5::after { background: linear-gradient(180deg, rgba(27,28,32,.15) 0%, rgba(27,28,32,.88) 34%, rgba(27,28,32,.94) 100%); }
+  .w-step--5 { display: flex; gap: 28px; } .w-step--5::after { background: linear-gradient(180deg, rgba(27,28,32,.15) 0%, rgba(27,28,32,.88) 34%, rgba(27,28,32,.94) 100%); }
   .w-s5__top { display: block; } .w-s5__top .w-step__note { margin-top: 20px; }
   .w-s5__line { grid-template-columns: 1fr; border-top: 0; border-left: 2px solid rgba(255,255,255,.5); margin-left: 6px; } .w-s5__line li { padding: 0 0 20px 22px; } .w-s5__line li:last-child { padding-bottom: 0; }
   .w-s5__line li::before { left: -8px; top: 4px; } .w-s5__line b { font-size: 19px; } .w-s5__line span { font-size: 15px; margin-top: 4px; }
@@ -429,11 +412,10 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
 /* Телефон: карточки шагов короткие, чтобы целиком вставать в окно под шапкой и собираться стопкой, как «Как мы помогаем»
    на главной (Саша 06.12). Остаются заголовок, описание и один главный элемент; длинные пояснения и вторые фото убраны. */
 @media (max-width: 599px) {
-  .w-step, .w-step.is-sticky { padding: 18px 18px 18px; border-radius: 22px; }
+  .w-step, .w-step.is-sticky { padding: 0 18px 18px; border-radius: 22px; }
   .w-step__n { height: 26px; padding: 0 12px; font-size: 12px; }
-  .w-step h3 { font-size: 23px; margin-top: 9px; }
-  .w-step .w-tag { margin-top: 10px; height: 26px; padding: 0 12px; font-size: 11px; }
-  .w-step__d { font-size: 14.5px; line-height: 1.4; margin-top: 12px; }
+  .w-step h3 { font-size: 17px; line-height: 1.15; } .w-step__hd { height: 50px; margin-bottom: 12px; } .w-step__hd h3 { white-space: normal; }
+  .w-step__d { font-size: 14.5px; line-height: 1.4; margin-top: 0; }
   .w-step__lbl { margin-top: 14px; font-size: 12px; }
   .w-step__ul li, .w-s3__list li { font-size: 14px; line-height: 1.3; padding: 7px 0; }
   .w-step [data-m-hide] { display: none; }
@@ -457,7 +439,7 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
   .w-pan__m { font-size: 18px; margin-bottom: 6px; } .w-pan q { font-size: 13.5px; line-height: 1.35; }
   .w-pan--paper .w-doc, .w-pan--dark .w-doc { display: none; }
   /* 5 */
-  .w-step--5 { padding-top: 20px; gap: 16px; min-height: 0; } .w-step--5::after { background: linear-gradient(180deg, rgba(27,28,32,.72) 0%, rgba(27,28,32,.9) 100%); }
+  .w-step--5 { gap: 12px; min-height: 0; } .w-step--5::after { background: linear-gradient(180deg, rgba(27,28,32,.72) 0%, rgba(27,28,32,.9) 100%); }
   .w-s5__top .w-step__note { margin-top: 14px; padding: 12px 14px; font-size: 13.5px; line-height: 1.4; }
   .w-s5__line { grid-template-columns: repeat(3, 1fr); border-left: 0; border-top: 2px solid rgba(255,255,255,.5); margin-left: 0; } .w-s5__line li { padding: 14px 8px 0 0; } .w-s5__line li:last-child { padding-bottom: 0; }
   .w-s5__line li::before { left: 0; top: -8px; } .w-s5__line b { font-size: 14px; } .w-s5__line span { display: none; }
