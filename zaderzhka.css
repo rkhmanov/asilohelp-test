@@ -1,16 +1,34 @@
-/* Главная на телефоне: заголовок блока замирает под шапкой, а блок под ним уходит наверх, заворачиваясь назад и растворяясь
-   (Саша 07.12.2026, видео с телефона). Блоки: «Мы справимся», «Мы сами прошли этот путь», «Главные новости и материалы».
-   Включает и считает zaderzhka.js (класс zv-on на <html>, zv-h на заголовке, is-stuck – заголовок прилип). Компьютер не трогает. */
+/* Главная на телефоне: заголовок блока замирает под шапкой, а карточки под ним, дойдя до его нижнего края, заворачиваются назад,
+   как страница, ложащаяся от зрителя (видимая высота = сколько карточки еще ниже заголовка), и тают – под надпись не заезжают
+   (Саша 07.12.2026, видео с телефона; вечером: «без рывков, с закруглениями, не под надпись с белым градиентом, а сам блок исчезал»).
+   Блоки: «Мы справимся», «Мы сами прошли этот путь», «Главные новости и материалы». Включает zaderzhka.js (класс zv-on на <html>,
+   zv-h на заголовке, data-zv-it на карточках). Где браузер умеет анимации от прокрутки (Safari 26, Chrome), их ведет сам браузер
+   без скрипта на каждом кадре – поэтому без рывков; иначе тот же расчет делает скрипт. Компьютер не трогает. */
+/* угол: cos = 1 − доля пути, чтобы видимая высота карточки ровно равнялась ее части ниже заголовка */
+@keyframes zv-out {
+  0% { opacity: 1.00; transform: perspective(1100px) rotateX(0.0deg); }
+  10% { opacity: 0.88; transform: perspective(1100px) rotateX(25.8deg); }
+  20% { opacity: 0.76; transform: perspective(1100px) rotateX(36.9deg); }
+  30% { opacity: 0.65; transform: perspective(1100px) rotateX(45.6deg); }
+  40% { opacity: 0.53; transform: perspective(1100px) rotateX(53.1deg); }
+  50% { opacity: 0.41; transform: perspective(1100px) rotateX(60.0deg); }
+  60% { opacity: 0.29; transform: perspective(1100px) rotateX(66.4deg); }
+  70% { opacity: 0.18; transform: perspective(1100px) rotateX(72.5deg); }
+  80% { opacity: 0.06; transform: perspective(1100px) rotateX(78.5deg); }
+  90% { opacity: 0.00; transform: perspective(1100px) rotateX(84.3deg); }
+  100% { opacity: 0.00; transform: perspective(1100px) rotateX(90.0deg); }
+}
 @media (max-width: 599px) {
   /* у «Мы справимся» и «Мы сами прошли» заголовок и абзац в одном .sh – без своей коробки заголовок прилипает в пределах всего блока */
   .zv-on .who .sh, .zv-on .us .sh { display: contents; }
-  /* подложка заголовка шире экрана – обрезаем по блоку, иначе страница шире окна (clip не мешает прилипанию) */
-  .zv-on .who, .zv-on .us, .zv-on .news { overflow-x: clip; }
   .zv-h { position: sticky; top: 88px; z-index: 3; }
-  /* белая подложка под шапкой и над заголовком и мягкий край снизу: уходящие карточки прячутся под ними; только пока заголовок прилип */
-  .zv-h::before, .zv-h::after { content: ''; position: absolute; left: -100vw; right: -100vw; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
-  .zv-h::before { top: -88px; bottom: 0; background: #fff; z-index: -1; }
-  .zv-h::after { top: 100%; height: 26px; background: linear-gradient(#fff, rgb(255 255 255 / 0)); }
-  .zv-h.is-stuck::before, .zv-h.is-stuck::after { opacity: 1; }
-  [data-zv] { transition: none !important; transform-origin: 50% 100%; will-change: transform, opacity; }
+  .zv-on [data-zv-it] { transform-origin: 50% 100%; }
+  [data-zv] { transition: none !important; }
+}
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+  @supports (animation-range: exit-crossing 0% exit-crossing 100%) {
+    /* --zv-in: верх «окна» карточки = низ прилипшего заголовка; от «верх карточки на этой линии» до «низ на линии» */
+    .zv-on.zv-css [data-zv-it] { view-timeline: --zv block; view-timeline-inset: var(--zv-in, 200px) 0px;
+      animation: zv-out linear forwards; animation-timeline: --zv; animation-range: exit-crossing 0% exit-crossing 100%; }
+  }
 }
