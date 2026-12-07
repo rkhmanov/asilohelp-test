@@ -26,7 +26,7 @@ except ImportError:
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "source" / "articles"
 OUT = ROOT / "articles"
-CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=19">'  # «Статьи» и статьи, не «О нас»
+CHIT = '\n<link rel="stylesheet" href="{pre}chitaemost.css?v=20">'  # «Статьи» и статьи, не «О нас»
 V = "1"  # версия pages.css в ссылке — поднимать после правки стилей
 BOT = "https://t.me/ASILOhelperBot?start="
 CATS = ["Основы", "Подача", "Кейс", "Интервью", "До отъезда", "Документы", "Жизнь в Испании", "Законы и политика"]
@@ -708,24 +708,6 @@ def list_page(arts):
       <h1>Статьи и гайды<span>о защите в Испании</span></h1>
       <p>Чтобы понимать процедуру и чувствовать себя увереннее.<span class="pg-head__gap"></span> Пишем по своему опыту и опыту людей, которые прошли этот путь.</p>
     </div>
-
-    <!-- база знаний как на главной (Figma 5120:2863, Саша 28.11.2026) -->
-    <section class="kbs" id="kb">
-      <div class="kb__box kb__box--v2" data-reveal>
-        <div class="kb__title">База знаний</div>
-        <p class="kb__ver">версия 1.6</p>
-        <p class="kb__lead">Все, что мы узнали на своем опыте: загранпаспорт и виза, интервью, красная карта и гражданство</p>
-        <div class="kb__nums">
-          <div><b>12</b><span>авторов<br>и редакторов</span></div>
-          <div><b>1800+</b><span>регулярных<br>пользователей</span></div>
-          <div><b>37</b><span>гайдов<br>и чек-листов</span></div>
-        </div>
-        <a class="btn btn--accent btn--pill m-btn m-btn--accent" href="{BOT}site_articles_kb" target="_blank" rel="noopener"><span class="up">Забрать бесплатно</span> <img class="m-arrow" src="{pre}img/arrow-white46.svg" alt="" width="46" height="46"></a>
-        <div class="fl fl--screens m-float" style="--dur:10s;--lift:-8px" aria-hidden="true"><img src="{pre}img/kb-screens.jpg" alt=""></div>
-        <div class="fl fl--timeline m-float" style="--dur:12s;--delay:-4s;--lift:-7px" aria-hidden="true"><img src="{pre}img/kb-timeline.jpg" alt=""><p>Весь путь на одной схеме · автор: Мила Юма</p></div>
-        <div class="fl fl--inside m-float" style="--dur:9s;--delay:-2s;--lift:-10px" aria-hidden="true"><b>Внутри</b><span>До отъезда</span><span>Кейс</span><span>Доказательства</span><span>Интервью</span><span>Подача в Испании</span></div>
-      </div>
-    </section>
 
     <div class="top">
       <a class="feat m-card" href="articles/{lead['slug']}.html" data-reveal>
