@@ -18,10 +18,10 @@
 <link rel="stylesheet" href="otzyvy-voprosy.css?v=1">
 <link rel="stylesheet" href="inner.css?v=5">
 <link rel="stylesheet" href="bloki.css?v=10">
-<link rel="stylesheet" href="sopr-wow.css?v=8">
+<link rel="stylesheet" href="sopr-wow.css?v=9">
 <script type="importmap">{"imports":{"react":"./vendor/react/react.mjs","react/jsx-runtime":"./vendor/react/react.mjs","react-dom/client":"./vendor/react/react.mjs","glisse":"./vendor/glisse/index.js"}}</script>
 <script type="module" src="glass.js?v=16"></script>
-<script>(function(){var r=document.documentElement;function z(){var w=window.innerWidth;r.style.setProperty('--z',w<=480?w/390:(w>=1100&&w!==1440)?Math.min(w/1440,1.2):1);}z();addEventListener('resize',z);})();document.documentElement.classList.add('m-js');if(location.search.indexOf('shot')>-1)document.documentElement.classList.add('shot')</script>
+<script>(function(){var r=document.documentElement;function z(){var w=window.innerWidth;r.style.setProperty('--z',w<=480?w/390:w>=1100?Math.min(Math.max(w/1600,.8),1):1);}z();addEventListener('resize',z);})();document.documentElement.classList.add('m-js');if(location.search.indexOf('shot')>-1)document.documentElement.classList.add('shot')</script>
 <style>.shot *,.shot *::before{transition:none!important;animation:none!important}</style>
 </head>
 <body class="page page--sopr page--wow">
@@ -46,6 +46,13 @@
 
 <!-- 1 · Первый экран: заголовок, ленты фото, подзаголовок, одна кнопка -->
 <section class="w-sheet w-hero" style="margin:0">
+<!-- Лента-змейка из фирменного стиля (Figma «Ленты и каракули», 4452:599): лежит на первом экране позади заголовка, фото и текста -->
+<div class="w-snake" aria-hidden="true">
+  <svg viewBox="0 0 1600 760" preserveAspectRatio="xMidYMid slice" focusable="false">
+    <path id="w-snake-p" d="M-160 250 C 120 60, 330 80, 520 290 S 820 500, 1060 410 S 1300 110, 1500 220 S 1700 420, 1820 380" fill="none" stroke="#A02538" stroke-width="76" stroke-linecap="round"/>
+    <text dy="6"><textPath href="#w-snake-p" startOffset="0">187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;<animate attributeName="startOffset" from="-900" to="0" dur="36s" repeatCount="indefinite"/></textPath></text>
+  </svg>
+</div>
   <div class="w-wrap w-hero__in">
     <h1><em>Сопровождение</em><em>по&nbsp;переезду</em><span class="w-hero__st">6&nbsp;месяцев на&nbsp;связи</span></h1>
   </div>
@@ -79,13 +86,6 @@
   </div>
 </section>
 
-<!-- Лента-змейка из фирменного стиля (Figma «Ленты и каракули», 4452:599): идет позади листа первого экрана и заголовка ниже -->
-<div class="w-snake" aria-hidden="true">
-  <svg viewBox="0 0 1600 460" preserveAspectRatio="xMidYMid slice" focusable="false">
-    <path id="w-snake-p" d="M-140 330 C 90 330, 180 120, 400 120 S 660 380, 900 360 S 1180 90, 1400 130 S 1640 300, 1780 250" fill="none" stroke="#A02538" stroke-width="76" stroke-linecap="round"/>
-    <text dy="6"><textPath href="#w-snake-p" startOffset="0">187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;187&#160;человек переехали с&#160;нами&#160;&#160;&#160;✦&#160;&#160;&#160;Работаем по&#160;договору&#160;&#160;&#160;✦&#160;&#160;&#160;0&#160;отказов по&#160;визе&#160;&#160;&#160;✦&#160;&#160;&#160;6&#160;месяцев на&#160;связи&#160;&#160;&#160;✦&#160;&#160;&#160;<animate attributeName="startOffset" from="-900" to="0" dur="36s" repeatCount="indefinite"/></textPath></text>
-  </svg>
-</div>
 <ul class="w-snake__sr"><li>187&nbsp;человек переехали с&nbsp;нами</li><li>Работаем по&nbsp;договору</li><li>0&nbsp;отказов по&nbsp;визе</li><li>6&nbsp;месяцев на&nbsp;связи</li></ul>
 
 <!-- 2 · Большой путь -->
@@ -111,61 +111,16 @@
   </div>
 </section>
 
-<!-- 3 · Один путь, две карточки -->
-<section class="w-dark w-cmp">
-  <div class="w-wrap">
-    <h2 class="w-h2">Один путь. <span>А&nbsp;пройти его можно по-разному…</span></h2>
-    <div class="w-cmp__stack">
-      <div class="w-cmp__card">
-        <div>
-          <h3>Разбираться самостоятельно</h3>
-          <ol>
-            <li>Искать ответы по&nbsp;чатам и&nbsp;форумам.</li>
-            <li>Писать кейс, не&nbsp;зная, что важно для&nbsp;решения.</li>
-            <li>Ловить ситу, которую быстро разбирают.</li>
-            <li>Готовиться к&nbsp;интервью наугад.</li>
-            <li>Оставаться с&nbsp;вопросами один на&nbsp;один.</li>
-          </ol>
-        </div>
-        <img src="img/sopr/chat.webp" alt="Человек сидит один в переходе метро и смотрит в телефон" width="520" height="380" loading="lazy">
-      </div>
-      <div class="w-cmp__card">
-        <div>
-          <h3>Пройти путь с&nbsp;сопровождением</h3>
-          <ol>
-            <li>Составить план на&nbsp;консультации.</li>
-            <li>Задавать вопросы юристу в&nbsp;общем чате.</li>
-            <li>Оформить шенгенскую визу.</li>
-            <li>Получить готовый кейс на&nbsp;испанском.</li>
-            <li>Быть на&nbsp;связи с&nbsp;нами при&nbsp;перелете и&nbsp;подаче.</li>
-            <li>Получить ситу в&nbsp;полицию.</li>
-            <li>Отрепетировать интервью.</li>
-            <li>Открыть счет, оформить прописку и&nbsp;страховку.</li>
-            <li>Ждать решения вместе с&nbsp;командой.</li>
-          </ol>
-        </div>
-        <img src="img/sopr/walk.webp" alt="Двое идут с чемоданом по улице испанского города" width="520" height="380" loading="lazy">
-      </div>
-    </div>
-  </div>
-</section>
-
 <!-- 4 · Девять шагов -->
 <section class="w-dark w-prog" id="steps">
   <div class="w-wrap">
-    <h2 class="w-h2" data-wow-in>9&nbsp;шагов сопровождения</h2>
-    <div class="w-prog__two">
-      <a href="#step-5">Подаетесь в&nbsp;аэропорту? Готовим к&nbsp;подаче и&nbsp;остаемся на&nbsp;связи в&nbsp;любое время.</a>
-      <a href="#step-6">Подаетесь на&nbsp;территории Испании? Получим для&nbsp;вас ситу в&nbsp;полицию.</a>
-    </div>
+    <h2 class="w-h2" data-wow-in>Мы&nbsp;предлагаем пройти его с&nbsp;нами</h2>
     <div class="w-prog__list">
 
       <!-- 1 · консультация: полароид и листок -->
       <article class="w-step w-step--light w-step--1" id="step-1" style="--i:0">
+        <header class="w-step__hd"><h3>Онлайн-консультация</h3><span class="w-step__n">Шаг 1</span></header>
         <div>
-          <p class="w-step__n">Шаг 1</p>
-          <h3>Онлайн-консультация</h3>
-          <span class="w-tag">около часа</span>
           <p class="w-step__d">Вы&nbsp;познакомитесь с&nbsp;командой и&nbsp;обсудите формат работы. Составите пошаговый план по&nbsp;оформлению международной защиты, зафиксируете задачи, определитесь с&nbsp;маршрутом и&nbsp;точными датами поездки.</p>
           <div class="w-step__note"><b>На&nbsp;этой&nbsp;же встрече</b> Основная информация по&nbsp;программе и&nbsp;ответы на&nbsp;любые вопросы по&nbsp;переезду и&nbsp;жизни в&nbsp;Испании.</div>
         </div>
@@ -180,10 +135,8 @@
 
       <!-- 2 · чат: парящий экран переписки -->
       <article class="w-step w-step--light w-step--2" id="step-2" style="--i:1">
+        <header class="w-step__hd"><h3>Чат с&nbsp;юристом</h3><span class="w-step__n">Шаг 2</span></header>
         <div>
-          <p class="w-step__n">Шаг 2</p>
-          <h3>Чат с&nbsp;юристом</h3>
-          <span class="w-tag">все полгода</span>
           <p class="w-step__d">Создадим специальный чат, где всегда будем на&nbsp;связи. Наша команда хорошо знакома с&nbsp;законодательством об&nbsp;убежище: конвенциями, соглашениями и&nbsp;законами.</p>
           <p class="w-step__lbl">В&nbsp;любое время можно спрашивать</p>
           <div class="w-s2__chips"><span>об&nbsp;эмиграции</span><span>о&nbsp;жизни в&nbsp;Испании</span><span>о&nbsp;легализации</span></div>
@@ -199,10 +152,8 @@
 
       <!-- 3 · виза: фото во всю половину и плашка-факт -->
       <article class="w-step w-step--red w-step--3" id="step-3" style="--i:2">
+        <header class="w-step__hd"><h3>Оформление визы</h3><span class="w-step__n">Шаг 3</span></header>
         <div>
-          <p class="w-step__n">Шаг 3</p>
-          <h3>Оформление шенгенской визы</h3>
-          <span class="w-tag">если вы&nbsp;находитесь в&nbsp;России</span>
           <p class="w-step__d">Визовый агент соберет все документы, заполнит анкету, оформит страховку и&nbsp;забронирует отель и&nbsp;перелет для&nbsp;визы.</p>
           <p class="w-step__lbl">Что берем на&nbsp;себя</p>
           <ul class="w-s3__list"><li>документы и&nbsp;анкета</li><li>страховка для&nbsp;визы</li><li>бронь отеля и&nbsp;перелета</li><li>слот в&nbsp;визовом центре: оплачивать бота и&nbsp;другие услуги не&nbsp;нужно</li></ul>
@@ -215,11 +166,9 @@
 
       <!-- 4 · кейс: слева липкий список, справа слайды -->
       <article class="w-step w-step--light w-step--4" id="step-4" style="--i:3">
+        <header class="w-step__hd"><h3>Создание кейса</h3><span class="w-step__n">Шаг 4</span></header>
         <div class="w-s4__top">
           <div>
-            <p class="w-step__n">Шаг 4</p>
-            <h3>Создание кейса с&nbsp;нуля</h3>
-            <span class="w-tag">больше 120&nbsp;кейсов</span>
           </div>
           <p class="w-step__d">Кейс&nbsp;– самая трудоемкая и&nbsp;объемная часть подготовки к&nbsp;переезду. <span data-m-hide>Нужно рассказать обо&nbsp;всех случаях преследования и&nbsp;доказать, что по&nbsp;возвращении на&nbsp;родину ситуация только ухудшится. </span>Мы&nbsp;готовы взять эту часть на&nbsp;себя.</p>
         </div>
@@ -243,12 +192,10 @@
 
       <!-- 5 · аэропорт: фото фоном и линия времени -->
       <article class="w-step w-step--5" id="step-5" style="--i:4">
+        <header class="w-step__hd"><h3>Перелет и&nbsp;подача в&nbsp;аэропорту</h3><span class="w-step__n">Шаг 5</span></header>
         <img class="w-s5__bg" src="img/sopr/airport.webp" alt="Девушка в зале аэропорта смотрит на самолет" width="720" height="480" loading="lazy">
         <div class="w-s5__top">
           <div>
-            <p class="w-step__n">Шаг 5</p>
-            <h3>Перелет и&nbsp;подача в&nbsp;аэропорту</h3>
-            <span class="w-tag">если подаетесь в&nbsp;аэропорту</span>
             <p class="w-step__d">Заранее готовим вас к&nbsp;подаче и&nbsp;остаемся на&nbsp;связи в&nbsp;любой день и&nbsp;в&nbsp;любое время: пока вы&nbsp;летите, во&nbsp;время подачи и&nbsp;после нее.</p>
           </div>
           <div class="w-step__note"><b>Аэропорт или&nbsp;территория Испании?</b> Зависит от&nbsp;вашей ситуации. В&nbsp;аэропорту сейчас не&nbsp;принимают кейс, все решает интервью. Свой случай лучше обсудить на&nbsp;консультации.</div>
@@ -262,10 +209,8 @@
 
       <!-- 6 · сита: талон на запись -->
       <article class="w-step w-step--light w-step--6" id="step-6" style="--i:5">
+        <header class="w-step__hd"><h3>Запись в&nbsp;полицию</h3><span class="w-step__n">Шаг 6</span></header>
         <div>
-          <p class="w-step__n">Шаг 6</p>
-          <h3>Запись в&nbsp;полицию</h3>
-          <span class="w-tag">если подаетесь в&nbsp;Испании</span>
           <p class="w-step__d">Получим для&nbsp;вас ситу&nbsp;– запись на&nbsp;первый визит в&nbsp;полицию, где подают запрос о&nbsp;защите. От&nbsp;вас будут нужны только ваши данные.</p>
           <p class="w-step__lbl">Почему это важно</p>
           <ul class="w-step__ul"><li>взять ситу самостоятельно сейчас практически нереально</li><li>мы&nbsp;работаем с&nbsp;лучшими ситоловами по&nbsp;всей Испании</li><li>вы&nbsp;получаете дату и&nbsp;список, что взять с&nbsp;собой</li></ul>
@@ -283,11 +228,9 @@
 
       <!-- 7 · интервью: три крупные цифры -->
       <article class="w-step w-step--7" id="step-7" style="--i:6">
+        <header class="w-step__hd"><h3>Подготовка к&nbsp;интервью</h3><span class="w-step__n">Шаг 7</span></header>
         <div class="w-s7__top">
           <div>
-            <p class="w-step__n">Шаг 7</p>
-            <h3>Подготовка к&nbsp;интервью</h3>
-            <span class="w-tag">два созвона с&nbsp;юристом</span>
           </div>
           <p class="w-step__d">По&nbsp;рассказам людей, которые недавно проходили интервью, на&nbsp;нем часто торопят, перебивают и&nbsp;записывают не&nbsp;все. На&nbsp;репетиции вы&nbsp;учитесь рассказывать главное в&nbsp;таких условиях.</p>
         </div>
@@ -301,10 +244,8 @@
 
       <!-- 8 · адаптация: четыре полароида -->
       <article class="w-step w-step--light w-step--8" id="step-8" style="--i:7">
+        <header class="w-step__hd"><h3>Помощь в&nbsp;адаптации</h3><span class="w-step__n">Шаг 8</span></header>
         <div>
-          <p class="w-step__n">Шаг 8</p>
-          <h3>Помощь в&nbsp;адаптации</h3>
-          <span class="w-tag">после интервью</span>
           <p class="w-step__d">После интервью помогаем обустроиться. Электронная подпись нужна, чтобы вы&nbsp;могли отслеживать результаты по&nbsp;вашему делу.</p>
           <p class="w-step__lbl">Что оформляем вместе</p>
           <ul class="w-step__ul"><li>банковский счет</li><li>прописку</li><li>доступ к&nbsp;государственному медицинскому страхованию</li><li>электронную подпись</li></ul>
@@ -319,10 +260,8 @@
 
       <!-- 9 · ожидание: вертикальная линия времени -->
       <article class="w-step w-step--red w-step--9" id="step-9" style="--i:8">
+        <header class="w-step__hd"><h3>Ожидание решения</h3><span class="w-step__n">Шаг 9</span></header>
         <div>
-          <p class="w-step__n">Шаг 9</p>
-          <h3>Ожидание решения</h3>
-          <span class="w-tag">до&nbsp;решения по&nbsp;делу</span>
           <p class="w-step__d">Когда основная работа закончена, мы&nbsp;остаемся в&nbsp;чате и&nbsp;ждем решения вместе с&nbsp;вами. Если понадобится апелляция, будем рядом и&nbsp;на&nbsp;этом этапе.</p>
           <figure class="w-pol" data-wow-in><img src="img/sopr/cafe.webp" alt="Кофе и документы на столике кафе" width="300" height="190" loading="lazy"><figcaption class="hand">ждем вместе</figcaption></figure>
         </div>
@@ -540,7 +479,7 @@
 
 
 <script src="motion.js?v=5"></script>
-<script src="sopr-wow.js?v=5" defer></script>
+<script src="sopr-wow.js?v=6" defer></script>
 <script src="otzyvy-lenta.js?v=12" defer></script>
 <script src="otzyvy-lenta-pk.js?v=7" defer></script>
 </body>
