@@ -252,3 +252,31 @@
   .who .chip--3 { left: 204px !important; top: 206px !important; }
   .who .dark__text { padding-top: 290px; }
 }
+
+/* «Как получить убежище в Испании россиянам» – текстовый блок для поиска перед «Остались вопросы?» (07.12.2026).
+   Только текст и аккордеон, без картинок: на скорость первого экрана не влияет. */
+.ubez { padding: 72px 0 24px; }
+.ubez__grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 48px; align-items: start; }
+.ubez h2 { font-weight: 600; font-size: 40px; letter-spacing: -.04em; line-height: 1.15; margin: 0 0 24px; }
+.ubez__text p, .ubez__text li { font-size: 17px; line-height: 1.6; color: #3A3B40; }
+.ubez__text p { margin: 0 0 14px; }
+.ubez__text ul { margin: 0 0 16px; padding-left: 20px; }
+.ubez__text li { margin-bottom: 6px; }
+.ubez__text li b { font-weight: 650; color: var(--ink); }
+.ubez a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+.ubez__faq { background: var(--tile); border-radius: 24px; padding: 28px 28px 12px; }
+.ubez__faq h3 { font-weight: 600; font-size: 22px; letter-spacing: -.02em; margin: 0 0 12px; }
+.ubez__q { border-top: 1px solid var(--line); }
+.ubez__q summary { cursor: pointer; list-style: none; padding: 16px 32px 16px 0; position: relative; font-weight: 500; font-size: 16px; line-height: 1.35; }
+.ubez__q summary::-webkit-details-marker { display: none; }
+.ubez__q summary::after { content: '+'; position: absolute; right: 4px; top: 13px; font-size: 22px; font-weight: 300; color: var(--accent); }
+.ubez__q[open] summary::after { content: '–'; }
+.ubez__q p { margin: 0 0 16px; font-size: 15.5px; line-height: 1.6; color: #3A3B40; }
+@media (max-width: 900px) {
+  .ubez { padding: 48px 0 8px; }
+  .ubez__grid { grid-template-columns: 1fr; gap: 28px; }
+  .ubez h2 { font-size: 28px; font-weight: 500; line-height: 1.12; margin-bottom: 18px; }
+  .ubez__text p, .ubez__text li { font-size: 16px; }
+  .ubez__faq { padding: 22px 18px 6px; border-radius: 20px; }
+  .ubez__faq h3 { font-size: 19px; }
+}
