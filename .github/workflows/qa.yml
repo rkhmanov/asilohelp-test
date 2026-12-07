@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+concurrency:
+  # новая правка в той же ветке отменяет проверку старой (экономит минуты); разные ветки и PR друг друга не трогают
+  group: qa-${{ github.ref }}
+  cancel-in-progress: true
 jobs:
   qa:
     runs-on: ubuntu-latest
