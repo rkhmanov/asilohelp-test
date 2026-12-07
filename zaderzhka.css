@@ -1,0 +1,16 @@
+/* Главная на телефоне: заголовок блока замирает под шапкой, а блок под ним уходит наверх, заворачиваясь назад и растворяясь
+   (Саша 07.12.2026, видео с телефона). Блоки: «Мы справимся», «Мы сами прошли этот путь», «Главные новости и материалы».
+   Включает и считает zaderzhka.js (класс zv-on на <html>, zv-h на заголовке, is-stuck – заголовок прилип). Компьютер не трогает. */
+@media (max-width: 599px) {
+  /* у «Мы справимся» и «Мы сами прошли» заголовок и абзац в одном .sh – без своей коробки заголовок прилипает в пределах всего блока */
+  .zv-on .who .sh, .zv-on .us .sh { display: contents; }
+  /* подложка заголовка шире экрана – обрезаем по блоку, иначе страница шире окна (clip не мешает прилипанию) */
+  .zv-on .who, .zv-on .us, .zv-on .news { overflow-x: clip; }
+  .zv-h { position: sticky; top: 88px; z-index: 3; }
+  /* белая подложка под шапкой и над заголовком и мягкий край снизу: уходящие карточки прячутся под ними; только пока заголовок прилип */
+  .zv-h::before, .zv-h::after { content: ''; position: absolute; left: -100vw; right: -100vw; pointer-events: none; opacity: 0; transition: opacity .2s ease; }
+  .zv-h::before { top: -88px; bottom: 0; background: #fff; z-index: -1; }
+  .zv-h::after { top: 100%; height: 26px; background: linear-gradient(#fff, rgb(255 255 255 / 0)); }
+  .zv-h.is-stuck::before, .zv-h.is-stuck::after { opacity: 1; }
+  [data-zv] { transition: none !important; transform-origin: 50% 100%; will-change: transform, opacity; }
+}
