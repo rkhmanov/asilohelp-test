@@ -334,6 +334,17 @@ html:not(.m-js) [data-wow-in] { opacity: 1; translate: none; }
   .w-s3__fact { left: auto; right: 0; bottom: 0; width: 300px; padding: 18px 22px 20px; transform: rotate(3deg); } .w-s3__fact b { font-size: 68px; }
   .w-step--5 { min-height: 0; gap: 36px; padding-bottom: 32px; } .w-s5__top { margin-top: 24px; }
   .w-step--4 .w-s4__top, .w-step--7 .w-s7__top { margin-top: 24px; }
+  /* шаг 4 (кейс): карточка обычной высоты встает в лесенку; слайды лежат стопкой и меняются, пока страница крутится под прилипшей карточкой */
+  .w-step--4 { padding-bottom: 32px; }
+  .w-step--4 .w-s4__top .w-step__d { max-width: none; }
+  .w-case__grid { margin-top: 24px; grid-template-columns: 1fr 1fr; gap: 56px; align-items: stretch; }
+  .w-case__nav { position: static; } .w-case__nav li { padding: 11px 0; cursor: pointer; } .w-case__nav li:last-child { border-bottom: 0; }
+  .w-case__nav b { font-size: 22px; } .w-case__nav span { font-size: 15px; line-height: 1.45; } .w-case__nav li.is-on span { max-height: 96px; margin-top: 8px; }
+  .w-case__panels { position: relative; display: block; height: 348px; }
+  .w-case__panels .w-pan { position: absolute; inset: 0; height: auto; padding: 28px 32px; border-radius: 24px; opacity: 0; translate: none; transition: opacity .45s; pointer-events: none; }
+  .w-case__panels .w-pan.is-on { opacity: 1; pointer-events: auto; }
+  .w-case__panels .w-pan q { font-size: 17px; max-width: 420px; } .w-case__panels .w-pan--paper q, .w-case__panels .w-pan--dark q { max-width: 250px; }
+  .w-case__panels .w-doc { left: auto; right: 44px; top: 30px; margin-left: 0; transform-origin: 100% 0; transform: rotate(-3deg) scale(.8); }
   .w-s6 { min-height: 388px; } .w-s6 > img { right: auto; left: 0; width: 390px; height: 270px; }
   .w-cita { left: auto; right: 26px; width: 310px; padding: 22px 22px 16px; transform: rotate(3deg); } .w-cita dl { margin-top: 12px; } .w-cita dt, .w-cita dd { padding: 8px 0; }
   .w-s7__cols { margin-top: 28px; } .w-s7__cols li { min-height: 200px; padding-top: 84px; } .w-s7__cols li i { font-size: 84px; }

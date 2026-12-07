@@ -59,17 +59,19 @@
       // не помещается в окно, вся лесенка плавно уезжает вверх (ladder), шаг между полосками остается 64.
       lad = [];
       steps.forEach(function (s) { s.classList.remove('is-stack', 'is-sticky'); s.style.removeProperty('--stk'); });
+      if (run) run.style.cssText = (!still && s4.offsetHeight + 96 + 16 <= vh) ? 'height:' + RUN + 'px' : 'display:none';
+      if (hold) hold.style.cssText = still ? 'display:none' : 'height:' + HOLD + 'px';
       var lt = lst ? lst.offsetTop : 0;
       steps.forEach(function (s) {
         var h = s.offsetHeight; if (still || h + 96 + 16 > vh) return;
         var base = 96 + lad.length * 64;
-        lad.push({ s: s, base: base, need: Math.max(0, base + h + 16 - vh), nat: s.offsetTop - lt });
+        lad.push({ s: s, h: h, base: base, need: Math.max(0, base + h + 16 - vh), nat: s.offsetTop - lt });
       });
       lad.forEach(function (c) { c.s.classList.add('is-sticky'); });
       ladder();
       return;
     }
-    lad = [];
+    lad = []; if (run) run.style.cssText = 'display:none'; if (hold) hold.style.cssText = 'display:none';
     var low = (probe.offsetHeight || innerHeight) / z - (innerWidth <= 480 ? 84 : 16), last = steps.length - 1;
     steps.forEach(function (s, i) {
       var on = !still && i !== last;
@@ -79,14 +81,30 @@
     });
   }
 
-  var lad = [], lst = steps.length ? steps[0].parentNode : null;
+  // HOLD – сколько страница еще крутится, пока собранная стопка стоит на месте; RUN – запас прокрутки под слайды кейса (пустые блоки после шага 4 и в конце списка: отступ у липкой карточки или у списка браузер в расчет не берет)
+  var lad = [], lst = steps.length ? steps[0].parentNode : null, s4 = document.getElementById('step-4'), HOLD = 320, RUN = 800, pick = -1;
+  var run = null, hold = null;
+  if (lst && s4) { run = document.createElement('div'); hold = document.createElement('div'); run.setAttribute('aria-hidden', 'true'); hold.setAttribute('aria-hidden', 'true'); run.style.display = hold.style.display = 'none'; lst.insertBefore(run, s4.nextSibling); lst.appendChild(hold); }
+  function slide(n) { navs.forEach(function (e, i) { e.classList.toggle('is-on', i === n); }); pans.forEach(function (e, i) { e.classList.toggle('is-on', i === n); }); }
   function ladder() {
-    if (!lad.length || !lst) return;
+    if (!lst) return;
     var z = parseFloat(getComputedStyle(root).getPropertyValue('--z')) || 1, vh = innerHeight / z;
-    var r = lst.getBoundingClientRect(), zr = lst.offsetHeight ? r.height / lst.offsetHeight : 1, top = r.top / (zr || 1), S = 0;
-    lad.forEach(function (c) { if (!c.need) return; var k = (vh - (top + c.nat)) / (vh - (c.base - c.need)); S = Math.max(S, c.need * Math.max(0, Math.min(1, k))); });
-    lad.forEach(function (c) { c.s.style.setProperty('--stk', (c.base - S).toFixed(1) + 'px'); });
+    var r = lst.getBoundingClientRect(), zr = lst.offsetHeight ? r.height / lst.offsetHeight : 1, top = r.top / (zr || 1), bot = r.bottom / (zr || 1), S = 0, c4 = null;
+    lad.forEach(function (c) { if (c.s === s4) c4 = c; if (!c.need) return; var k = (vh - (top + c.nat)) / (vh - (c.base - c.need)); S = Math.max(S, c.need * Math.max(0, Math.min(1, k))); });
+    // блок шагов кончился: вся стопка уезжает вверх одним куском, а не карточка за карточкой
+    var last = lad[lad.length - 1], E = last ? Math.max(0, last.base - S + last.h - bot) : 0;
+    lad.forEach(function (c) { c.s.style.setProperty('--stk', (c.base - S - E).toFixed(1) + 'px'); });
+    // слайды кейса: карточка прилипла – считаем, сколько прокручено под ней; не прилипла – по ее пути через окно
+    if (pans.length && s4 && pick < 0) {
+      var k4;
+      if (c4) k4 = ((c4.base - S) - (top + c4.nat)) / (RUN - 80);
+      else { var b = s4.getBoundingClientRect(); k4 = (vh * 0.75 - b.top / (zr || 1)) / (s4.offsetHeight + vh * 0.25); }
+      slide(Math.max(0, Math.min(pans.length - 1, Math.floor(k4 * pans.length))));
+    }
   }
+  // по нажатию на пункт слайд открывается сам и остается, пока карточка не уйдет с экрана
+  navs.forEach(function (e, i) { e.addEventListener('click', function () { if (!wide()) return; pick = i; slide(i); }); });
+  if (s4 && 'IntersectionObserver' in window) new IntersectionObserver(function (es) { if (!es[0].isIntersecting) pick = -1; }).observe(s4);
 
   var tick = false;
   function frame() {
@@ -98,11 +116,6 @@
       var k = (vh * 0.78 - r.top) / (r.height + vh * 0.3);
       var n = Math.round(Math.max(0, Math.min(1, k)) * words.length);
       for (var i = 0; i < words.length; i++) words[i].classList.toggle('is-on', i < n);
-    }
-    if (pans.length && wide()) {
-      var best = 0, bd = 1e9;
-      pans.forEach(function (p, i) { var b = p.getBoundingClientRect(); var dd = Math.abs(b.top + b.height / 2 - vh / 2); if (dd < bd) { bd = dd; best = i; } });
-      navs.forEach(function (n2, i) { n2.classList.toggle('is-on', i === best); });
     }
     if (items.length) {
       items.forEach(function (it, i) { var b = it.getBoundingClientRect(); if (bills[i]) bills[i].classList.toggle('is-on', still || b.top < vh * 0.72); });
