@@ -385,3 +385,9 @@
   .prose .dark--art .price em { left: -9px; top: 12px; height: 17px; line-height: 17px; padding: 0 12px; transform: rotate(-6deg); font-size: 14px; border-radius: 8px; }
   .prose .dark--art .btn--white { margin-left: auto; width: 170px; justify-content: center; }
 }
+
+/* «Статья проверена юристом проекта Asilohelp» с синей галочкой – под датой во всех статьях (Саша 07.12.2026) */
+.paper .proveril { display: inline-flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 6px 12px 6px 8px;
+  border-radius: 999px; background: #EEF6FE; color: #25262A; font-size: 14px; font-weight: 500; line-height: 1.3; }
+.paper .proveril svg { flex: none; }
+@media (max-width: 600px) { .paper .proveril { font-size: 12px; gap: 6px; padding: 5px 10px 5px 6px; margin-top: 10px; letter-spacing: -.01em; } }
