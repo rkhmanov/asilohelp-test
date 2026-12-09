@@ -1,0 +1,50 @@
+name: Ссылки-источники живы
+# Раз в неделю открывает все внешние ссылки статей (tests/ssylki.cjs). Битые – задача «Битые ссылки в статьях»
+# (ее смотрит автозапуск статей и чинит источники), все живые – задача закрывается. Добавлено 09.12.2026.
+on:
+  schedule:
+    - cron: '17 6 * * 1' # понедельник, 07:17 по Мадриду
+  workflow_dispatch:
+  pull_request:
+    paths: ['tests/ssylki.cjs', '.github/workflows/ssylki.yml']
+permissions:
+  contents: read
+  issues: write
+jobs:
+  ssylki:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Открыть все внешние ссылки
+        id: check
+        run: node tests/ssylki.cjs --report=ssylki.md
+        continue-on-error: true
+      - name: Итог в сводку прогона
+        if: always()
+        run: cat ssylki.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Задача «Битые ссылки в статьях»
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BROKEN: ${{ steps.check.outcome == 'failure' }}
+        run: |
+          TITLE="Битые ссылки в статьях"
+          N=$(gh api "repos/${{ github.repository }}/issues?state=open&per_page=100" --jq ".[] | select(.title==\"$TITLE\") | .number" | head -1)
+          RUN="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          if [ "$BROKEN" = "true" ]; then
+            BODY="$(cat ssylki.md)
+
+          Прогон: $RUN"
+            if [ -n "$N" ]; then gh api -X PATCH "repos/${{ github.repository }}/issues/$N" -f body="$BODY" >/dev/null
+            else gh api "repos/${{ github.repository }}/issues" -f title="$TITLE" -f body="$BODY" >/dev/null; fi
+          elif [ -n "$N" ]; then
+            gh api "repos/${{ github.repository }}/issues/$N/comments" -f body="Все ссылки живые, закрываю. Прогон: $RUN" >/dev/null
+            gh api -X PATCH "repos/${{ github.repository }}/issues/$N" -f state=closed >/dev/null
+          fi
+      - name: Красный, если есть битые
+        if: steps.check.outcome == 'failure'
+        run: exit 1

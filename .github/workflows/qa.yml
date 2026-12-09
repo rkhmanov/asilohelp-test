@@ -25,6 +25,8 @@ jobs:
         run: python3 source/voprosy.py --check
       - name: Висячих предлогов нет (source/tipograf.py)
         run: python3 source/tipograf.py --check
+      - name: SEO статей – длина title и description, главный запрос в title (tests/seo-statej.cjs)
+        run: node tests/seo-statej.cjs
       - name: Playwright и Chromium
         run: |
           npm i --no-save --no-package-lock playwright@1.63.0
