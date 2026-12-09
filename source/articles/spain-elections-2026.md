@@ -4,6 +4,7 @@ seo_title: Выборы в Испании 2026: что изменится для
 seo_desc: На выборах 29 ноября победила PP, с Vox и UPN у нее большинство. Для россиян, которые просят убежища в Испании, пока ничего не изменилось – что ждать дальше.
 short: Правый поворот в Испании
 cat: Законы и политика
+zapros: выборы в испании
 img: stati/pravyj-povorot-pp-vox.webp
 pos: 50% 22%
 foto: Лидер Народной партии Альберто Нуньес Фейхоо и лидер Vox Сантьяго Абаскаль на встрече 5 сентября 2023 года | VOX Congreso / Wikimedia Commons | CC0 | https://commons.wikimedia.org/wiki/File:20230905_Reuni%C3%B3nSACyFeij%C3%B3o.jpg

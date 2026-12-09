@@ -7,6 +7,7 @@
 //   • ссылки на бота несут метку site_<место>[_<цель>] (см. asilo-bot/cloudflare/src/sources.ts);
 //   • на неготовые страницы услуг (consultations, case, support) ссылок нет – вместо них разделы бота _consult/_caseinfo/_soprinfo (Саша, 26.11.2026);
 //   • нет цен сопровождения (990/1190/1690/1990 €) – нигде, с 03.12.2026 и на support.html (Саша, 26.11.2026);
+//   • цены консультаций в предложениях про консультацию, лекцию, репетицию – только 50/150/250 € из справки о продукте, цены кейса (900 €) нет (09.12.2026);
 //   • FAQ (faq.html, главная, страницы услуг) совпадает с единым источником source/voprosy.py (Саша, 27.11.2026);
 //   • висячих предлогов нет: source/tipograf.py --check (короткие слова, числа, тире привязаны &nbsp; – Саша, 27.11.2026);
 //   • «Оставить заявку» и «Заявка» в нижнем меню ведут в главное меню бота (цель start, Саша, 27.11.2026);
@@ -117,6 +118,22 @@ function checkRazmetka(file, html) {
     for (const t of ['Article', 'BreadcrumbList']) if (!types.includes(t)) err(file, `у статьи нет JSON-LD ${t}`);
 }
 
+// Цены консультаций по справке о продукте (asilo-knowledge/справка-о-продукте.md): по вашим вопросам 50 € за 30 минут,
+// индивидуальная лекция 150 €, по кейсу 250 €, репетиция интервью 250 €. Поменялись в справке – поправить здесь.
+const CENY_KONSULT = new Set([50, 150, 250]);
+const CENY_KEYSA = new Set([850, 900, 765, 1665]); // кейс с нуля и скидка второму – на сайте не публикуем
+function checkCeny(file, body) {
+  const text = body.replace(/<[^>]+>/g, ' ').replace(/&nbsp;| /g, ' ').replace(/\s+/g, ' ');
+  for (const s of text.split(/(?<=[.!?])\s+/)) {
+    const sums = [...s.matchAll(/(?<![\d,.])(\d{1,3}(?: \d{3})*)\s?(?:€|евро)/g)].map(m => +m[1].replace(/ /g, ''));
+    if (!sums.length) continue;
+    if (/консультац|лекци|репетиц/i.test(s))
+      for (const n of sums) if (n && !CENY_KONSULT.has(n) && !CENY_KEYSA.has(n)) err(file, `цена консультации ${n} € не из справки (50/150/250 €): «${s.trim().slice(0, 90)}»`);
+    if (/кейс/i.test(s))
+      for (const n of sums) if (CENY_KEYSA.has(n)) err(file, `цена кейса на странице: ${n} € – ее не публикуем: «${s.trim().slice(0, 90)}»`);
+  }
+}
+
 function checkStatic(file) {
   const html = read(file);
   checkRazmetka(file, html);
@@ -146,6 +163,8 @@ function checkStatic(file) {
   // цены сопровождения на сайте не публикуем (Саша, 24.11 и 26.11.2026); с 03.12.2026 их нет и на support.html
   if (!/arhiv|animacii/.test(file))
     for (const m of body.matchAll(/\b(990|1190|1690|1790|1990)(?:&nbsp;|\s)?(?:€|евро)/g)) err(file, `цена сопровождения на странице: ${m[0]}`);
+  // цены консультаций – только из справки о продукте (50 € / 150 € / 250 €), цену кейса (900 €, раньше 850 €) не публикуем (09.12.2026)
+  if (!/arhiv|animacii/.test(file)) checkCeny(file, body);
   if (!/arhiv|animacii|glavnaya-ruki|hero-sticker/.test(file))
     for (const m of body.matchAll(/<a\s[^>]*href="(?:\.\.\/)*(consultations|case|support)\.html[^"]*"/g)) err(file, `ссылка на неготовую страницу ${m[1]}.html – нужен раздел бота`);
   for (const m of body.matchAll(/\s(href|src|srcset)="([^"]*)"/g)) {
