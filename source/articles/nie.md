@@ -59,7 +59,7 @@ source: Как получить NIE?; Что сделать до выезда и
 
 :::shagi
 Возьмите ситу. | Запись делают на [сайте записи в полицию](https://icp.administracionelectronica.gob.es/icpplus/index.html): выберите провинцию и услугу Policía – Certificados y Asignación NIE. Как ловить запись, когда свободных дат нет, разобрано в статье про [cita previa](cita-previa.html).
-Заполните анкету EX-15. | Латиницей, бланк есть на [сайте полиции](https://sede.policia.gob.es/portalCiudadano/sede_electronica/extranjeria/EX15.pdf). Распечатайте ее.
+Заполните анкету EX-15. | Латиницей, бланк есть на [сайте Министерства инклюзии и миграций](https://www.inclusion.gob.es/documents/d/migraciones/ex15-formulario-solicitud-numero-de-identidad-de-extranjero-y-certificados-editable.pdf). Распечатайте ее.
 Оплатите пошлину. | Квитанцию по форме 790, код 012, заполняют на [сайте полиции](https://sede.policia.gob.es/Tasa790_012/ImpresoRellenar) и оплачивают в банке. Сумма указана в квитанции.
 Соберите документы. | Загранпаспорт с копиями всех страниц и документ-основание, например предварительный договор на квартиру. В некоторых провинциях просят еще справку о прописке (empadronamiento).
 :::

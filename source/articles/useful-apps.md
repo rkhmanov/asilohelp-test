@@ -57,7 +57,7 @@ source: Полезные приложения и ссылки; Важные сс
 ## Деньги, связь и медицина
 
 - **Банк.** По нашим данным, счет без NIE может открыть [BBVA](https://www.bbva.es/en/general/hazte-cliente/abrir-cuenta-bancaria-online.html).
-- **Наличные.** Где снять деньги картой UnionPay, показывает [карта банкоматов](https://euro-map.eu/unionpay/?country=spain).
+- **Наличные.** Где в Испании снять деньги картой UnionPay, рассказывает [сайт UnionPay](https://m.unionpayintl.com/cardholderServ/globalCard/ru/global_3/10050312?type=2).
 - **Связь.** Основные операторы – Movistar, Orange, Vodafone и Yoigo. Сравнить тарифы можно на [сводной странице](https://prepaid-data-sim-card.fandom.com/wiki/Spain).
 - **Налоги и соцобеспечение.** Декларации подают на сайте налоговой Agencia Tributaria, взносы и сведения о страховании – на [сайте соцобеспечения](https://www.seg-social.es/wps/portal/wss/internet/Inicio?changeLanguage=en).
 - **Медицина.** Список государственных медицинских учреждений есть на [сайте Минздрава](https://www.sanidad.gob.es/ciudadanos/centrosCA.do).
@@ -108,7 +108,7 @@ DeepL | Переводчик текстов, удобен для писем и �
 Да, в мэрии сотрудник может оформить все за вас. Приходите по записи с NIE, паспортом и ноутбуком, он внесет данные, а вам останется подтвердить почту и скачать сертификат.
 :::
 
-Проверить, что подпись работает, можно на [сайте FNMT](https://www.sede.fnmt.gob.es/certificados/persona-fisica/verificar-estado/solicitar-verificaci%C3%B3n).
+Проверить, что подпись работает, можно на [сайте FNMT](https://www.sede.fnmt.gob.es/certificados/persona-fisica/verificar-estado).
 
 ## Вопросы по теме
 
