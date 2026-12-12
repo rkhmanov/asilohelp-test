@@ -116,6 +116,13 @@ function checkRazmetka(file, html) {
   }
   if (/^articles\/[^/]+\.html$/.test(file))
     for (const t of ['Article', 'BreadcrumbList']) if (!types.includes(t)) err(file, `у статьи нет JSON-LD ${t}`);
+  // «Частые вопросы»: FAQPage с теми же вопросами, что видны на странице (12.12.2026, разметка для поиска и ИИ-ответов)
+  if (file === 'faq.html') {
+    if (!types.includes('FAQPage')) err(file, 'нет JSON-LD FAQPage');
+    const ld = html.match(/<!-- ld:faq --><script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+    const n = (html.match(/<details id="q\d+">/g) || []).length;
+    try { if (ld && JSON.parse(ld[1]).mainEntity.length !== n) err(file, `в FAQPage не столько вопросов, сколько на странице (${n})`); } catch (e) {}
+  }
 }
 
 // Цены консультаций по справке о продукте (asilo-knowledge/справка-о-продукте.md): по вашим вопросам 50 € за 30 минут,
