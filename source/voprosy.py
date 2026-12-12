@@ -9,14 +9,14 @@
 Как устроено:
 - V – все вопросы. Каждый: ключ, тема, вопрос, ответ (HTML: абзацы <p>, ссылки).
 - faq.html («Частые вопросы») показывает ВСЕ вопросы по темам (блок между <!-- faq:start --> и <!-- faq:end -->,
-  меню тем и счетчик тоже отсюда).
+  меню тем и счетчик тоже отсюда) и разметку FAQPage из тех же текстов (<!-- ld:faq --> в <head>).
 - STRANICY – какие вопросы и в каком порядке стоят в блоке FAQ на других страницах. Тексты те же, полные,
   коротких версий нет. В странице блок стоит между <!-- blok:faq --> и <!-- /blok:faq -->.
 - Главная (index.html) – карточки .q, страницы услуг – аккордеон .acc (первый вопрос открыт).
 Нельзя: цены сопровождения, «не храним данные в РФ / не пользуемся российскими сервисами» (пока договор на российском ИП),
 что мы ловим ситу. Сумму за консультацию вычитаем только из сопровождения.
 """
-import html, pathlib, re, sys
+import html, json, pathlib, re, sys
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -166,7 +166,26 @@ def voprosy_page(src):
     src = re.sub(r'(<!-- faq:start -->).*?(<!-- faq:end -->)', lambda m: m.group(1) + '\n' + typo('\n'.join(groups)) + '\n' + m.group(2), src, flags=re.S)
     src = re.sub(r'(<nav class="vq-topics"[^>]*>\n).*?(\n        </nav>)', lambda m: m.group(1) + typo('\n'.join(nav)) + m.group(2), src, flags=re.S)
     src = re.sub(r'data-total="\d*"', f'data-total="{len(V)}"', src)
+    # Разметка FAQPage (12.12.2026): те же вопросы и ответы, что видны на странице, – для поисковиков и ИИ-поиска
+    ld = '<script type="application/ld+json">' + json.dumps(faq_ld(V), ensure_ascii=False).replace('</', '<\\/') + '</script>'
+    a, b = '<!-- ld:faq -->', '<!-- /ld:faq -->'
+    if a in src:
+        src = re.sub(re.escape(a) + '.*?' + re.escape(b), lambda m: a + ld + b, src, flags=re.S)
+    else:
+        src = src.replace('</head>', a + ld + b + '\n</head>', 1)
     return src
+
+
+def tekst(a):
+    """HTML ответа → простой текст для JSON-LD: абзацы через пробел, без тегов и &nbsp;."""
+    t = re.sub(r'</p>\s*<p>', ' ', a)
+    t = html.unescape(re.sub(r'<[^>]+>', '', t)).replace('\xa0', ' ')
+    return re.sub(r'\s+', ' ', t).strip()
+
+
+def faq_ld(vs):
+    return {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+        {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": tekst(a)}} for _, _, q, a in vs]}
 
 
 def glavnaya(keys):
