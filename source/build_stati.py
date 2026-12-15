@@ -49,6 +49,12 @@ PROVERENO = ('<p class="proveril"><svg viewBox="0 0 24 24" width="18" height="18
              '1.16-.68 1.96-1.98 1.96-3.48z"/><path fill="#fff" d="m10.5 16.6-3.7-3.7 1.4-1.4 2.3 2.3 5.1-5.1 1.4 1.4z"/></svg>'
              'Статья проверена юристом проекта Asilohelp</p>')
 
+def proveril(a):
+    """Плашка юриста и reviewedBy. «proveril: net» в шапке – новая статья, которую юрист еще не вычитал
+    (Саша 07.12.2026: плашку новым статьям – только после его вычитки). Вычитал – строку убрать."""
+    return a.get("proveril", "").strip().lower() != "net"
+
+
 def iso(d, a):
     """23.11.2026 → 2026-11-23 (даты статьи в разметке для поиска)."""
     m = re.fullmatch(r"(\d{2})\.(\d{2})\.(\d{4})", d.strip())
@@ -616,8 +622,8 @@ def article_page(a, arts):
                         "url": SITE_URL + "/", "logo": {"@type": "ImageObject", "url": SITE_URL + "/img/logo.svg"}},
           "mainEntityOfPage": {"@type": "WebPage", "@id": url,
                                # проверка юристом (Саша 07.12.2026: «статья проверена юристом проекта Asilohelp», имя не указываем)
-                               "reviewedBy": {"@type": "Organization", "@id": SITE_URL + "/#org", "name": "asilohelp"},
-                               "lastReviewed": izmeneno}}
+                               **({"reviewedBy": {"@type": "Organization", "@id": SITE_URL + "/#org", "name": "asilohelp"},
+                                   "lastReviewed": izmeneno} if proveril(a) else {})}}
     ld_crumbs = {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
         {"@type": "ListItem", "position": 1, "name": "Главная", "item": SITE_URL + "/"},
         {"@type": "ListItem", "position": 2, "name": "Статьи", "item": SITE_URL + "/articles"},
@@ -649,7 +655,7 @@ def article_page(a, arts):
         <header class="paper__head">
           <h1>{html.escape(a['title'])}</h1>
           <div class="meta"><span>{data_html(a)}</span>{upd}<span>{a['min']} мин чтения</span></div>
-          {PROVERENO}
+          {PROVERENO if proveril(a) else ""}
           <p class="paper__lead">{html.escape(a['lead'])}</p>
           <div class="share share--ico"><button type="button" data-share aria-label="Поделиться" title="Поделиться"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/></svg></button><button type="button" data-copy aria-label="Скопировать ссылку" title="Скопировать ссылку"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></button><a href="https://t.me/share/url?url=https%3A%2F%2Fasilohelp.com%2Farticles%2F{a['slug']}" target="_blank" rel="noopener" aria-label="Отправить в Telegram" title="Отправить в Telegram"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M21.9 4.4 18.8 19c-.2 1-.8 1.3-1.7.8l-4.6-3.4-2.2 2.1c-.3.3-.5.5-1 .5l.3-4.7 8.6-7.8c.4-.3-.1-.5-.6-.2L6.9 13 2.3 11.6c-1-.3-1-1 .2-1.5L20.5 3.2c.8-.3 1.6.2 1.4 1.2z"/></svg></a></div>
         </header>
