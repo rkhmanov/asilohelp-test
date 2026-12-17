@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ru" data-page="login">
+<head>
+<script>document.documentElement.classList.add('vh-js');setTimeout(function(){document.documentElement.classList.remove('vh-js')},3000)</script>
+<script>document.write('<base href="' + (location.hostname.endsWith('github.io') ? '/asilohelp-test/' : '/') + '">')</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Вход – asilohelp (тестовая версия)</title>
+<meta name="description" content="Вход в кабинет клиента и в CRM команды asilohelp.">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="fonts/unbounded-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/montserrat-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css?v=2">
+<link rel="stylesheet" href="vhod.css?v=1">
+<script src="vhod.js?v=1" defer></script>
+</head>
+<body>
+<main class="vh">
+  <div class="vh-card" id="vhod" data-mode="kab">
+
+    <!-- Белая сторона с картинкой: в режиме «кабинет» слева, в режиме «CRM» справа (две копии, гаснут и проявляются) -->
+    <div class="vh-art vh-art--kab" data-art="kab">
+      <a class="vh-art__logo" href="index.html" aria-label="asilohelp – на главную"><img src="img/logo.svg" alt="asilohelp" width="197" height="32"></a>
+      <div class="vh-art__pic" aria-hidden="true">
+        <span class="vh-art__blob"></span>
+        <img class="vh-st vh-st--1" src="img/stickers/luggage.webp" alt="" width="200" height="200">
+        <img class="vh-st vh-st--2" src="img/stickers/dove.webp" alt="" width="200" height="200">
+        <img class="vh-st vh-st--3" src="img/stickers/identification-card.webp" alt="" width="200" height="200">
+        <img class="vh-st vh-st--4" src="img/stickers/rainbow-flag.webp" alt="" width="200" height="200">
+        <i class="vh-ball vh-ball--1"></i><i class="vh-ball vh-ball--2"></i><i class="vh-ball vh-ball--3"></i><i class="vh-ball vh-ball--4"></i>
+      </div>
+      <p class="vh-art__copy">© 2026&nbsp;asilohelp<br>Помогаем запросить защиту в&nbsp;Испании</p>
+    </div>
+    <div class="vh-art vh-art--crm" data-art="crm">
+      <a class="vh-art__logo" href="index.html" aria-label="asilohelp – на главную"><img src="img/logo.svg" alt="asilohelp" width="197" height="32"></a>
+      <div class="vh-art__pic" aria-hidden="true">
+        <span class="vh-art__blob"></span>
+        <img class="vh-st vh-st--1" src="img/stickers/shield.webp" alt="" width="200" height="200">
+        <img class="vh-st vh-st--2" src="img/stickers/key.webp" alt="" width="200" height="200">
+        <img class="vh-st vh-st--3" src="img/stickers/balance-scale.webp" alt="" width="200" height="200">
+        <img class="vh-st vh-st--4" src="img/stickers/house.webp" alt="" width="200" height="200">
+        <i class="vh-ball vh-ball--1"></i><i class="vh-ball vh-ball--2"></i><i class="vh-ball vh-ball--3"></i><i class="vh-ball vh-ball--4"></i>
+      </div>
+      <p class="vh-art__copy">© 2026&nbsp;asilohelp<br>CRM команды</p>
+    </div>
+
+    <!-- Бордовая полоса с двумя волнистыми краями, форма clip-path из vhod.js -->
+    <div class="vh-band" aria-hidden="true"></div>
+
+    <!-- Кабинет клиента: кабинета пока нет, форма ничего никуда не отправляет (у полей нет name, у формы нет action) -->
+    <section class="vh-form vh-form--kab" data-form="kab" aria-labelledby="kab-h">
+      <h1 id="kab-h" data-it>Вход в&nbsp;кабинет</h1>
+      <form id="kab-form" novalidate>
+        <label class="vh-field" data-it><span>Телефон или&nbsp;Telegram</span><input type="text" autocomplete="off" placeholder="+34 600 000 000 или @nik"></label>
+        <label class="vh-field" data-it><span>Пароль</span><input type="password" autocomplete="off" placeholder="Введите пароль"></label>
+        <a class="vh-forgot" data-it href="https://t.me/ASILOhelperBot?start=site_login_parol" target="_blank" rel="noopener">Забыли пароль?</a>
+        <button class="vh-btn" data-it type="submit">Войти</button>
+        <p class="vh-note" id="kab-note" role="status" hidden>Кабинет еще в&nbsp;работе. Пока все о&nbsp;вашем деле&nbsp;– в&nbsp;<a href="https://t.me/ASILOhelperBot?start=site_login" target="_blank" rel="noopener">Telegram-боте</a>.</p>
+      </form>
+      <p class="vh-alt" data-it>Вы&nbsp;из&nbsp;команды?</p>
+      <button class="vh-swap" data-it type="button" data-to="crm">Вход в&nbsp;CRM</button>
+      <a class="vh-terms" data-it href="privacy.html">Политика конфиденциальности</a>
+      <p class="vh-help" data-it>Есть вопрос? Напишите в&nbsp;<a href="https://t.me/ASILOhelperBot?start=site_login_help" target="_blank" rel="noopener">Telegram-бот</a></p>
+    </section>
+
+    <!-- CRM команды: пароль вводится только на самой CRM (crm.asilohelp.com), сюда его не просим -->
+    <section class="vh-form vh-form--crm" data-form="crm" aria-labelledby="crm-h">
+      <h2 id="crm-h" data-it>Вход в&nbsp;CRM</h2>
+      <p class="vh-lead" data-it>Диалоги, заявки, задачи и&nbsp;рассылки бота. Пароль вводится только на&nbsp;защищенной странице CRM.</p>
+      <a class="vh-btn" data-it href="https://crm.asilohelp.com/login" rel="noopener">Открыть CRM</a>
+      <p class="vh-small" data-it>crm.asilohelp.com · вход по&nbsp;паролю команды</p>
+      <p class="vh-alt" data-it>Вы&nbsp;клиент?</p>
+      <button class="vh-swap" data-it type="button" data-to="kab">Вход в&nbsp;кабинет</button>
+      <a class="vh-terms" data-it href="privacy.html">Политика конфиденциальности</a>
+      <p class="vh-help" data-it>Есть вопрос? Напишите в&nbsp;<a href="https://t.me/ASILOhelperBot?start=site_login_help" target="_blank" rel="noopener">Telegram-бот</a></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>
