@@ -1,0 +1,117 @@
+/* Страница входа login.html (17.12.2026) – копия анимации из рилса «Liquid login form» (Code & Chill) в стиле asilohelp.
+   Белая карточка, по ней едет одна бордовая полоса с двумя волнистыми краями (vhod.js). Форма стоит на полосе,
+   на белой стороне – логотип, пятно со стикерами и подпись. Размеры карточки и места элементов – с кадров рилса
+   (карточка 1116×692, форма входа x 775–1020, форма CRM x 96–341). Шрифты сайта: Unbounded – заголовки и кнопки,
+   Montserrat – подписи и поля. */
+:root {
+  --ink: #25262A; --sub: #66666B; --accent: #A02538;
+  --page: #8E1F31; --ring-a: #9A2638; --ring-b: #7E1829;
+  --paper: #FCFBF8; --blob: #F7E9EB;
+  --field: #7A1628; --field-focus: #84192D; --btn: #C97080; --btn-hover: #D88A98;
+  --title: #FFF6F7; --label: #FFF1F3; --ph: #E3A3AF; --link: #F2B8C2; --link-hover: #FFDCE2;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { min-height: 100vh; min-height: 100dvh; overflow-x: hidden; background: var(--page); color: var(--ink);
+  font-family: 'Unbounded', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+/* круги вокруг карточки, как в рилсе */
+body::before { content: ""; position: fixed; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(circle at 12% 18%, transparent 0 210px, var(--ring-a) 211px 300px, transparent 301px),
+    radial-gradient(circle at 92% 88%, transparent 0 260px, var(--ring-b) 261px 370px, transparent 371px),
+    radial-gradient(circle at 88% 6%, var(--ring-b) 0 120px, transparent 121px); }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 10px; }
+.vh-art :focus-visible { outline-color: var(--accent); }
+
+.vh { position: relative; min-height: 100vh; min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 50px 24px; }
+
+/* ── карточка ── */
+.vh-card { position: relative; width: min(1116px, 100%); height: 692px; border-radius: 40px; overflow: hidden; background: var(--paper);
+  box-shadow: 0 40px 90px -30px rgba(30,4,10,.55), 0 8px 24px -12px rgba(30,4,10,.35); isolation: isolate; }
+
+.vh-band { position: absolute; inset: 0; z-index: 1; background: var(--accent) url(img/bg-dust.jpg) center 50% / auto 212% no-repeat;
+  clip-path: inset(0 0 0 52%); }
+.vh-card[data-mode="crm"] .vh-band { clip-path: inset(0 52% 0 0); }
+
+/* ── белая сторона ── */
+.vh-art { position: absolute; top: 0; bottom: 0; width: 44%; z-index: 0; }
+.vh-art--kab { left: 0; }
+.vh-art--crm { right: 0; }
+.vh-card[data-mode="kab"] .vh-art--crm, .vh-card[data-mode="crm"] .vh-art--kab { visibility: hidden; }
+.vh-art__logo { position: absolute; top: 40px; left: 48px; display: block; }
+.vh-art--crm .vh-art__logo { left: auto; right: 48px; }
+.vh-art__logo img { display: block; height: 30px; width: auto; }
+.vh-art__pic { position: absolute; left: 50%; top: 50%; width: 400px; height: 380px; margin: -178px 0 0 -205px; }
+.vh-art--crm .vh-art__pic { margin-left: -195px; }
+.vh-art__blob { position: absolute; inset: 0; background: var(--blob); border-radius: 58% 42% 52% 48% / 50% 56% 44% 50%; }
+.vh-st { position: absolute; width: 150px; height: 150px; filter: drop-shadow(0 14px 18px rgba(120,20,40,.18)); animation: vh-float 6s ease-in-out infinite; }
+.vh-st--1 { left: 34px; top: 92px; width: 176px; height: 176px; }
+.vh-st--2 { left: 210px; top: 34px; width: 120px; height: 120px; animation-delay: -1.5s; }
+.vh-st--3 { left: 212px; top: 186px; width: 150px; height: 150px; animation-delay: -3s; }
+.vh-st--4 { left: 128px; top: 262px; width: 96px; height: 96px; animation-delay: -4.5s; }
+.vh-ball { position: absolute; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 4px 10px rgba(160,37,56,.18); animation: vh-float 5s ease-in-out infinite; }
+.vh-ball--1 { left: -18px; top: 40px; } .vh-ball--2 { left: 368px; top: 120px; width: 10px; height: 10px; animation-delay: -2s; }
+.vh-ball--3 { left: 30px; top: 340px; width: 18px; height: 18px; animation-delay: -1s; } .vh-ball--4 { left: 344px; top: 330px; width: 9px; height: 9px; animation-delay: -3s; }
+@keyframes vh-float { 50% { translate: 0 -8px; } }
+.vh-art__copy { position: absolute; left: 48px; bottom: 34px; margin: 0; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 450; font-size: 11px; line-height: 1.5; color: var(--sub); }
+.vh-art--crm .vh-art__copy { left: auto; right: 48px; text-align: right; }
+
+/* ── формы на полосе ── */
+.vh-form { position: absolute; top: 0; bottom: 0; z-index: 2; width: 300px; display: flex; flex-direction: column; justify-content: center; color: var(--label); }
+.vh-form--kab { right: 84px; }
+.vh-form--crm { left: 92px; }
+.vh-card[data-mode="kab"] .vh-form--crm, .vh-card[data-mode="crm"] .vh-form--kab { visibility: hidden; }
+.vh-form h1, .vh-form h2 { margin: 0 0 26px; font-weight: 500; font-size: 40px; line-height: 1.08; letter-spacing: -.05em; color: var(--title); }
+.vh-form form { display: flex; flex-direction: column; }
+.vh-field { display: flex; flex-direction: column; gap: 8px; margin-bottom: 18px; }
+.vh-field span { font-family: 'Montserrat', system-ui, sans-serif; font-weight: 600; font-size: 15px; }
+.vh-field input { width: 100%; height: 42px; padding: 0 20px; border: 0; border-radius: 999px; background: var(--field); color: #fff;
+  font: 450 15px/1 'Montserrat', system-ui, sans-serif; transition: background .2s, box-shadow .2s; }
+.vh-field input::placeholder { color: var(--ph); }
+.vh-field input:focus { outline: none; background: var(--field-focus); box-shadow: 0 0 0 2px var(--accent), 0 0 0 4px var(--link); }
+.vh-forgot { align-self: flex-end; margin: -6px 0 18px; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 500; font-size: 13px; color: var(--link); text-decoration: none; transition: color .2s; }
+.vh-btn { display: flex; align-items: center; justify-content: center; width: 100%; height: 42px; border: 0; border-radius: 999px; background: var(--btn); color: #fff;
+  font: 500 15px/1 'Unbounded', system-ui, sans-serif; text-decoration: none; cursor: pointer; transition: background .2s, transform .3s ease-in-out; }
+.vh-btn:hover { background: var(--btn-hover); }
+.vh-btn:active { transform: scale(.97); transition-duration: .05s; }
+.vh-note { margin: 14px 0 0; padding: 12px 16px; border-radius: 18px; background: var(--field); font-family: 'Montserrat', system-ui, sans-serif; font-weight: 500; font-size: 13px; line-height: 1.45; color: var(--label); }
+.vh-note a { color: #fff; }
+.vh-lead { margin: -8px 0 24px; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 450; font-size: 15px; line-height: 1.55; color: var(--label); }
+.vh-small { margin: 12px 0 0; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 450; font-size: 12px; color: var(--ph); text-align: center; }
+.vh-alt { margin: 24px 0 0; text-align: center; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 450; font-size: 14px; color: var(--label); }
+.vh-swap { align-self: center; margin-top: 4px; padding: 2px 4px; border: 0; background: none; cursor: pointer;
+  font: 600 15px/1.4 'Montserrat', system-ui, sans-serif; color: var(--link); transition: color .2s; }
+.vh-terms { align-self: center; margin-top: 46px; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 500; font-size: 13px; color: var(--link); text-decoration: none; transition: color .2s; }
+.vh-help { margin: 22px 0 0; text-align: center; font-family: 'Montserrat', system-ui, sans-serif; font-weight: 450; font-size: 11px; color: var(--ph); }
+.vh-help a { color: var(--link); text-decoration: none; }
+.vh-forgot:hover, .vh-swap:hover, .vh-terms:hover, .vh-help a:hover { color: var(--link-hover); }
+.vh-card.is-moving .vh-swap { pointer-events: none; }
+/* на время перехода видны обе формы и обе картинки, прозрачность ведет vhod.js */
+.vh-card.is-moving .vh-art, .vh-card.is-moving .vh-form { visibility: visible !important; }
+/* до запуска скрипта карточка скрыта, чтобы не мигнула до проявления */
+.vh-js .vh-card { opacity: 0; }
+
+/* ── телефон: полоса едет сверху вниз, белая сторона – полоса сверху или снизу ── */
+@media (max-width: 760px) {
+  .vh { padding: 12px; align-items: stretch; }
+  body::before { background: radial-gradient(circle at 100% 0, var(--ring-b) 0 120px, transparent 121px), radial-gradient(circle at 0 100%, transparent 0 140px, var(--ring-a) 141px 200px, transparent 201px); }
+  .vh-card { height: auto; min-height: max(700px, calc(100dvh - 24px)); border-radius: 32px; }
+  .vh-band { clip-path: inset(30% 0 0 0); }
+  .vh-card[data-mode="crm"] .vh-band { clip-path: inset(0 0 30% 0); }
+  .vh-art { left: 0; right: 0; width: auto; top: 0; bottom: auto; height: 27%; }
+  .vh-art--crm { top: auto; bottom: 0; }
+  .vh-art__logo { top: 22px; left: 22px; }
+  .vh-art--crm .vh-art__logo { top: auto; bottom: 22px; right: auto; left: 22px; }
+  .vh-art__logo img { height: 24px; }
+  .vh-art__pic, .vh-art--crm .vh-art__pic { left: auto; right: 6px; top: 50%; margin: -190px 0 0; scale: .42; transform-origin: right center; }
+  .vh-art__copy { display: none; }
+  .vh-form, .vh-form--kab, .vh-form--crm { left: 24px; right: 24px; width: auto; top: auto; bottom: 0; height: 72%; padding: 30px 0 24px; justify-content: flex-start; }
+  .vh-form--crm { top: 0; bottom: auto; padding: 40px 0 20px; }
+  .vh-form h1, .vh-form h2 { font-size: 32px; margin-bottom: 20px; }
+  .vh-terms { margin-top: 26px; }
+  .vh-help { margin-top: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vh-st, .vh-ball { animation: none; }
+}
